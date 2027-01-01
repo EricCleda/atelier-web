@@ -1,0 +1,223 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Idées d’applications",
+    "description": "Enregistre les idées d’applications et leur avancement.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "../../api/idees",
+      "description": "Serveur local de l’atelier (npm start)"
+    }
+  ],
+  "paths": {
+    "/ideas": {
+      "get": {
+        "operationId": "listIdeas",
+        "summary": "Liste les idées",
+        "responses": {
+          "200": {
+            "description": "Du plus ancien au plus récent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Idea"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createIdea",
+        "summary": "Ajoute une idée",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewIdea"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Idea"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/ideas/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "patch": {
+        "operationId": "updateIdea",
+        "summary": "Modifie une idée",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdeaChanges"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Modifié",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Idea"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteIdea",
+        "summary": "Supprime une idée",
+        "responses": {
+          "204": {
+            "description": "Supprimé"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Idea": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "note",
+          "stage"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "title": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 80
+          },
+          "note": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "À étudier",
+              "En cours",
+              "Réalisée"
+            ]
+          }
+        }
+      },
+      "NewIdea": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "note",
+          "stage"
+        ],
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/Idea/properties/title"
+          },
+          "note": {
+            "$ref": "#/components/schemas/Idea/properties/note"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/Idea/properties/stage"
+          }
+        }
+      },
+      "IdeaChanges": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/Idea/properties/title"
+          },
+          "note": {
+            "$ref": "#/components/schemas/Idea/properties/note"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/Idea/properties/stage"
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "title",
+          "status"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "Erreur (RFC 9457)",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    }
+  }
+}

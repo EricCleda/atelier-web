@@ -15,6 +15,11 @@ export function renderIdeas(container, { ideas, hasIdeas, onStage, onRemove }) {
   );
 }
 
+/** @param {Error} [error] Absente, le message précédent est effacé */
+export function renderError(container, error) {
+  render(container, error?.message);
+}
+
 function ideaRow(idea, { onStage, onRemove }) {
   return el(
     'li',

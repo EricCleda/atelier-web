@@ -2,3 +2,6 @@ node_modules/
 .DS_Store
 # Généré par « npm run registry » : ne pas versionner, pour éviter les conflits de fusion.
 registry.json
+# Données enregistrées par les applications : propres à chaque machine.
+data/*
+!data/README.md

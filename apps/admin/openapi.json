@@ -1,0 +1,66 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Administration",
+    "description": "Lit l’inventaire calculé à partir du code. Aucune donnée n’est enregistrée.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "../../",
+      "description": "Racine du site, où se trouve registry.json"
+    }
+  ],
+  "paths": {
+    "/registry.json": {
+      "get": {
+        "operationId": "getRegistry",
+        "summary": "Lit l’inventaire",
+        "responses": {
+          "200": {
+            "description": "Inventaire",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Registry"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Registry": {
+        "type": "object",
+        "required": [
+          "units",
+          "dependencies",
+          "issues"
+        ],
+        "properties": {
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  }
+}

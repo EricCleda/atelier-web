@@ -11,6 +11,16 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Composants partagés : en-tête, champ de recherche, routeur, modèle observable, client HTTP, stockage, styles.
 - Outils : serveur local, inventaire, vérification, création d'une application ou d'un composant.
 - README : section « Auteurs ».
+- API REST JSON du serveur local, décrite par l'`openapi.json` de chaque application, et données enregistrées dans `data/`.
+- Composant partagé « Client OpenAPI » 1.0.0 ; « Client HTTP » 1.1.0 sait aussi envoyer des données.
+- `npm run check` vérifie les contrats OpenAPI.
+- Documentation : configurer et utiliser OpenAPI.
+
+### Modifié
+
+- « Idées d'applications » 2.0.0 : enregistre par l'API et non plus dans le navigateur. Les idées déjà présentes sont transférées à la première ouverture. `npm start` est nécessaire.
+- « Administration » 1.0.1 : lit l'inventaire par son contrat OpenAPI.
+- Modèle de nouvelle application : enregistre par l'API.
 
 ### Supprimé
 

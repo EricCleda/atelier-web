@@ -6,6 +6,8 @@
 import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
+import { createApi } from './api.js';
+import { JsonStore } from './json-store.js';
 import { scanRepository } from './scan.js';
 
 const MIME = {
@@ -20,10 +22,11 @@ const MIME = {
 };
 
 /**
- * @param {{root: string}} options Racine du dépôt
+ * @param {{root: string, dataFolder: string}} options Racine du dépôt et dossier des données
  * @returns {import('node:http').Server}
  */
-export function createAtelierServer({ root }) {
+export function createAtelierServer({ root, dataFolder }) {
+  const handleApi = createApi({ root, store: new JsonStore(dataFolder) });
   return createServer(async (request, response) => {
     const send = (status, type, body, headers = {}) => {
       response.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', ...headers });
@@ -31,6 +34,10 @@ export function createAtelierServer({ root }) {
     };
     try {
       const { pathname } = new URL(request.url, 'http://localhost');
+      if (pathname.startsWith('/api/')) {
+        await handleApi(request, response, pathname);
+        return;
+      }
       if (pathname === '/registry.json') {
         send(200, MIME['.json'], JSON.stringify(await scanRepository(root)));
         return;
@@ -38,6 +45,11 @@ export function createAtelierServer({ root }) {
       let file = path.join(root, decodeURIComponent(pathname));
       if (file !== root && !file.startsWith(root + path.sep)) {
         send(403, 'text/plain; charset=utf-8', 'Accès refusé');
+        return;
+      }
+      // Les données ne se lisent que par l'API, seule à appliquer le contrat.
+      if (file === dataFolder || file.startsWith(dataFolder + path.sep)) {
+        send(404, 'text/plain; charset=utf-8', 'Introuvable');
         return;
       }
       if ((await stat(file)).isDirectory()) {
