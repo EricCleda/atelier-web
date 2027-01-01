@@ -11,3 +11,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Composants partagés : en-tête, champ de recherche, routeur, modèle observable, client HTTP, stockage, styles.
 - Outils : serveur local, inventaire, vérification, création d'une application ou d'un composant.
 - README : section « Auteurs ».
+
+### Supprimé
+
+- Application « Minuteur », restée à l'état de brouillon.
