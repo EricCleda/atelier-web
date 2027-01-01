@@ -7,6 +7,7 @@
 import { existsSync } from 'node:fs';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { findContractIssues, readContract } from './openapi.js';
 
 export const COMPONENT_TYPES = ['models', 'views', 'controllers', 'services', 'styles'];
 
@@ -89,6 +90,7 @@ export async function scanRepository(root) {
 
   const dependencies = new Map();
   for (const unit of units) {
+    if (unit.kind === 'app') issues.push(...(await checkContract(root, unit)));
     for (const file of await listFiles(path.join(root, unit.path))) {
       const extension = path.extname(file);
       if (!['.js', '.css', '.html'].includes(extension)) continue;
@@ -154,6 +156,17 @@ export function findArchitectureIssues(units, dependencies) {
   };
   for (const id of graph.keys()) visit(id, []);
   return issues;
+}
+
+/** Toute application décrit ses échanges de données dans un contrat OpenAPI. */
+async function checkContract(root, unit) {
+  const appId = path.basename(unit.path);
+  try {
+    const messages = findContractIssues(await readContract(root, appId), appId);
+    return messages.map((message) => ({ unit: unit.id, message: `openapi.json : ${message}` }));
+  } catch (error) {
+    return [{ unit: unit.id, message: `openapi.json absent ou illisible (${error.message})` }];
+  }
 }
 
 function addDependency(dependencies, from, to, via) {

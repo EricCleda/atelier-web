@@ -3,15 +3,17 @@
 ```
 apps/<app>/                 une application autonome
   app.json                  nom, description, version, statut
+  openapi.json              contrat de l'API : adresse, opérations, schémas
   index.html                structure de la page et composants chargés
   css/
   js/main.js                assemble modèle, vues et contrôleur
-  js/models|views|controllers/
+  js/models|views|controllers|services/
 shared/<famille>/<composant>/
   component.json            nom, description, version
   <composant>.js et/ou .css
 templates/app/              point de départ des nouvelles applications
-tools/                      serveur local, inventaire, création
+data/<app>/                 données enregistrées, en JSON (non versionnées)
+tools/                      serveur local et API, inventaire, création
 tests/
 ```
 
@@ -24,6 +26,12 @@ tests/
 - **Style** : CSS commun.
 
 Cycle : action, contrôleur, modèle, événement `change`, nouvel affichage.
+
+## Données
+
+Toute application lit et enregistre ses données par une API REST JSON décrite dans son `openapi.json`, avec le composant partagé `services/api`. Le serveur local fournit cette API et écrit dans `data/`. Voir [API REST JSON et OpenAPI](api-openapi.md).
+
+Le stockage du navigateur (`services/storage`) ne sert pas aux données ; il reste utilisé pour transférer celles de la version 1 d'Idées.
 
 ## Partager du HTML
 
@@ -44,6 +52,7 @@ Règles vérifiées par `npm run check` :
 1. Un composant partagé ne dépend jamais d'une application.
 2. Les dépendances ne forment pas de boucle (les liens de navigation sont exclus).
 3. Chaque chemin relatif mène à un fichier existant.
+4. Chaque application a un `openapi.json` que le client et le serveur local savent appliquer.
 
 ## Quand partager ?
 

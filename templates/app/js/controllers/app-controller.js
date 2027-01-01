@@ -12,10 +12,12 @@ export class AppController {
     this.render();
   }
 
-  render() {
+  /** @param {Error} [error] Dernière action refusée */
+  render(error) {
     renderApp(this.screen, {
-      count: this.model.state.count,
-      onIncrement: () => this.model.increment(),
+      items: this.model.state.items,
+      error,
+      onAdd: (values) => this.model.add(values).catch((failure) => this.render(failure)),
     });
   }
 }

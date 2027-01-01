@@ -1,18 +1,21 @@
 import { Observable } from '../../../../shared/models/observable/observable.js';
 
+/** Mêmes valeurs que dans openapi.json ; un test vérifie qu'elles concordent. */
 export const STAGES = ['À étudier', 'En cours', 'Réalisée'];
 
 /**
+ * L'état ne change qu'après la réponse de l'API : l'écran montre toujours ce qui
+ * est réellement enregistré.
  * @typedef {{id: string, title: string, note: string, stage: string}} Idea
  * @extends {Observable<{ideas: Idea[], query: string}>}
  */
 export class IdeasModel extends Observable {
-  #storage;
+  #api;
 
-  /** @param {{load: Function, save: Function}} storage */
-  constructor(storage) {
-    super({ ideas: storage.load('ideas', []), query: '' });
-    this.#storage = storage;
+  /** @param {import('../../../../shared/services/api/api.js').Api} api */
+  constructor(api) {
+    super({ ideas: [], query: '' });
+    this.#api = api;
   }
 
   /** Idées correspondant à la recherche. */
@@ -21,27 +24,30 @@ export class IdeasModel extends Observable {
     return this.state.ideas.filter(({ title, note }) => `${title} ${note}`.toLowerCase().includes(query));
   }
 
-  add({ title, note = '' }) {
+  /** Lit les idées enregistrées, la plus récente en premier. */
+  async load() {
+    this.update({ ideas: (await this.#api.call('listIdeas')).toReversed() });
+  }
+
+  async add({ title, note = '' }) {
     if (!title.trim()) return;
-    const idea = { id: crypto.randomUUID(), title: title.trim(), note: note.trim(), stage: STAGES[0] };
-    this.#save([idea, ...this.state.ideas]);
+    const body = { title: title.trim(), note: note.trim(), stage: STAGES[0] };
+    const idea = await this.#api.call('createIdea', { body });
+    this.update({ ideas: [idea, ...this.state.ideas] });
   }
 
-  setStage(id, stage) {
+  async setStage(id, stage) {
     if (!STAGES.includes(stage)) return;
-    this.#save(this.state.ideas.map((idea) => (idea.id === id ? { ...idea, stage } : idea)));
+    const updated = await this.#api.call('updateIdea', { params: { id }, body: { stage } });
+    this.update({ ideas: this.state.ideas.map((idea) => (idea.id === id ? updated : idea)) });
   }
 
-  remove(id) {
-    this.#save(this.state.ideas.filter((idea) => idea.id !== id));
+  async remove(id) {
+    await this.#api.call('deleteIdea', { params: { id } });
+    this.update({ ideas: this.state.ideas.filter((idea) => idea.id !== id) });
   }
 
   search(query) {
     this.update({ query });
-  }
-
-  #save(ideas) {
-    this.#storage.save('ideas', ideas);
-    this.update({ ideas });
   }
 }
