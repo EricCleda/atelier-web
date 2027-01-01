@@ -41,3 +41,7 @@ Ouvrez ensuite http://localhost:8080/. L'inventaire est recalculé à chaque rec
 - [Travailler à deux](docs/collaboration.md)
 - [Décisions](docs/decisions/)
 - [Historique](CHANGELOG.md)
+
+## Auteurs
+
+Développé à deux par Cléda et Claude. Voir [Travailler à deux](docs/collaboration.md).
