@@ -6,7 +6,8 @@ Le serveur local (`npm start`) enregistre ici ce que les applications sauvegarde
 data/<app>/<collection>.json      par exemple data/idees/ideas.json
 ```
 
-- **Sauvegarder** : copiez ce dossier. **Restaurer** : remettez la copie en place.
+- **Sauvegarder et restaurer une application** : onglet Applications de l'administration. Une restauration garde l'ancien fichier sous le nom `<collection>.json.bak`.
+- **Tout sauvegarder** : copiez ce dossier. **Tout restaurer** : remettez la copie en place.
 - **Modifier à la main** : possible, le fichier est relu à chaque demande. Gardez un `id` unique par élément. Un fichier au JSON invalide provoque une erreur et n'est jamais écrasé.
 - **Git** : seul ce README est versionné. Les données restent sur votre machine.
 

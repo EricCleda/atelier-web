@@ -9,6 +9,8 @@ import path from 'node:path';
 
 const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'];
 const COLLECTION_PATH = /^\/([a-z][a-z0-9-]*)$/;
+/** Services du serveur local désignés par « x-service », avec leurs méthodes. */
+const SERVICES = { datasets: { collection: ['get'], item: ['get', 'put'] } };
 const ITEM_PATH = /^\/([a-z][a-z0-9-]*)\/\{id\}$/;
 
 /** Contraintes appliquées par validate(). */
@@ -27,6 +29,31 @@ export async function readContract(root, appId) {
 /** Vrai si le serveur local doit fournir cette API et enregistrer ses données. */
 export function isStoredLocally(contract, appId) {
   return contract.servers?.[0]?.url === `../../api/${appId}`;
+}
+
+/** Contrat d'une application si ce serveur enregistre ses données, sinon undefined. */
+export async function readStoredContract(root, appId) {
+  try {
+    const contract = await readContract(root, appId);
+    return isStoredLocally(contract, appId) ? contract : undefined;
+  } catch (error) {
+    if (error.code === 'ENOENT') return undefined;
+    throw error;
+  }
+}
+
+/**
+ * Collections enregistrées, avec le schéma de leurs éléments. Sont exclus les
+ * chemins confiés à un autre serveur (« servers ») ou à un service (« x-service »).
+ * @returns {{name: string, itemSchema: any}[]}
+ */
+export function collectionsOf(contract) {
+  return Object.entries(contract.paths)
+    .filter(([route, pathItem]) => COLLECTION_PATH.test(route) && !pathItem.servers && !pathItem['x-service'])
+    .map(([route, { get }]) => ({
+      name: route.slice(1),
+      itemSchema: get?.responses?.['200']?.content?.['application/json']?.schema?.items,
+    }));
 }
 
 /** Schéma JSON du corps attendu par une opération. */
@@ -53,21 +80,43 @@ export function findContractIssues(contract, appId) {
       if (!operation.operationId) issues.push(`${label} n’a pas d’operationId`);
       else if (operationIds.has(operation.operationId)) issues.push(`operationId en double : ${operation.operationId}`);
       operationIds.add(operation.operationId);
-      if (stored) issues.push(...findStorageIssues(contract, route, method, operation, label));
+      if (stored && !pathItem.servers) issues.push(...findStorageIssues(contract, route, method, operation, label));
     }
   }
+  if (stored) issues.push(...findCollectionIssues(contract));
   if (operationIds.size === 0) issues.push('aucune opération dans « paths »');
   return issues;
 }
 
 function findStorageIssues(contract, route, method, operation, label) {
-  const allowed = COLLECTION_PATH.test(route) ? ['get', 'post'] : ITEM_PATH.test(route) ? ['get', 'patch', 'delete'] : [];
+  const service = contract.paths[route]['x-service'];
+  if (service && !Object.hasOwn(SERVICES, service)) return [`${label} : x-service inconnu (${service})`];
+  const methods = service ? SERVICES[service] : { collection: ['get', 'post'], item: ['get', 'put', 'patch', 'delete'] };
+  const allowed = COLLECTION_PATH.test(route) ? methods.collection : ITEM_PATH.test(route) ? methods.item : [];
   if (!allowed.includes(method)) return [`${label} n’est pas pris en charge par le serveur local`];
-  if (!['post', 'patch'].includes(method)) return [];
+  if (!['post', 'put', 'patch'].includes(method)) return [];
   const schema = bodySchema(operation);
   return schema
     ? findSchemaIssues(schema, contract).map((issue) => `${label} : ${issue}`)
     : [`${label} ne décrit pas son corps application/json`];
+}
+
+/** Sans la liste et son schéma, une collection échapperait à la sauvegarde ou à la vérification. */
+function findCollectionIssues(contract) {
+  const collections = collectionsOf(contract);
+  const names = collections.map(({ name }) => name);
+  const orphans = Object.entries(contract.paths)
+    .filter(([route, pathItem]) => ITEM_PATH.test(route) && !pathItem.servers && !pathItem['x-service'])
+    .map(([route]) => ITEM_PATH.exec(route)[1])
+    .filter((name) => !names.includes(name));
+  return [
+    ...orphans.map((name) => `/${name}/{id} existe sans /${name}`),
+    ...collections.flatMap(({ name, itemSchema }) =>
+      itemSchema
+        ? findSchemaIssues(itemSchema, contract).map((issue) => `GET /${name} : ${issue}`)
+        : [`GET /${name} doit décrire sa réponse 200 : une liste et le schéma de ses éléments`],
+    ),
+  ];
 }
 
 function findSchemaIssues(schema, contract, visited = new Set()) {
@@ -116,7 +165,7 @@ export function validate(value, schema, contract, at = 'corps') {
       const known = Object.hasOwn(schema.properties ?? {}, name);
       const childSchema = known ? schema.properties[name] : schema.additionalProperties;
       if (childSchema === false) reject(true, `« ${name} » n’est pas prévu`);
-      else if (childSchema && typeof childSchema === 'object') errors.push(...validate(child, childSchema, contract, name));
+      else if (childSchema && typeof childSchema === 'object') errors.push(...validate(child, childSchema, contract, at === 'corps' ? name : `${at}.${name}`));
     }
   }
   return errors;

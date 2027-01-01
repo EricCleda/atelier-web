@@ -1,5 +1,5 @@
 {
   "name": "Client OpenAPI",
   "description": "Appelle une API REST JSON à partir de son contrat OpenAPI.",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

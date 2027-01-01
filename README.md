@@ -22,10 +22,11 @@ Le serveur local fournit aussi les API REST des applications et enregistre leurs
 | ce qui s'affiche | `apps/<app>/js/views/` et `index.html` |
 | la réaction à un clic ou à une saisie | `apps/<app>/js/controllers/` |
 | les données enregistrées et l'API d'une application | `apps/<app>/openapi.json` |
+| la description d'une application, ou ses données | l'onglet Applications de l'administration |
 | l'apparence d'une application | `apps/<app>/css/` |
 | les couleurs et tailles de toutes les applications | `shared/styles/tokens/tokens.css` |
 | un élément commun à plusieurs applications | `shared/<famille>/<composant>/` |
-| le serveur local et l'enregistrement | `tools/lib/api.js` et `tools/lib/json-store.js` |
+| le serveur local et l'enregistrement | `tools/lib/api.js`, `datasets.js` et `json-store.js` |
 | la détection des dépendances | `tools/lib/scan.js` |
 
 ## Commandes

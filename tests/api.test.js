@@ -5,6 +5,7 @@ import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { AppDataModel } from '../apps/admin/js/models/app-data-model.js';
 import { IdeasModel, STAGES } from '../apps/idees/js/models/ideas-model.js';
 import { importBrowserIdeas } from '../apps/idees/js/services/browser-ideas.js';
 import { connectApi } from '../shared/services/api/api.js';
@@ -28,6 +29,7 @@ async function startServer(t) {
   const origin = `http://127.0.0.1:${server.address().port}`;
   return {
     origin,
+    dataFolder,
     ideasUrl: `${origin}/api/idees/ideas`,
     ideasFile: path.join(dataFolder, 'idees/ideas.json'),
     connect: () => connectApi(`${origin}/apps/idees/openapi.json`),
@@ -135,5 +137,53 @@ test('signale ce que le serveur local ne sait pas appliquer', async () => {
   const issues = findContractIssues(contract, 'idees').join('\n');
   assert.match(issues, /minItems/);
   assert.match(issues, /PUT \/ideas/);
+  delete contract.paths['/ideas'].get;
+  assert.match(findContractIssues(contract, 'idees').join('\n'), /GET \/ideas doit décrire/);
   assert.match(issues, /en double/);
+});
+
+test('la description d’une application se modifie, se remplace et se rétablit', async (t) => {
+  const { origin, dataFolder } = await startServer(t);
+  const model = new AppDataModel(await connectApi(`${origin}/apps/admin/openapi.json`));
+  await model.saveDescription('idees', ' Premier texte ');
+  await model.saveDescription('idees', 'Second texte');
+  assert.equal(model.descriptionOf('idees'), 'Second texte');
+  const file = JSON.parse(await readFile(path.join(dataFolder, 'admin/descriptions.json'), 'utf8'));
+  assert.deepEqual(file, [{ text: 'Second texte', id: 'idees' }]);
+  await assert.rejects(model.saveDescription('idees', '  '), /Données refusées/);
+  await model.resetDescription('idees');
+  assert.equal(model.descriptionOf('idees'), undefined);
+});
+
+test('sauvegarde puis restaure les données d’une application', async (t) => {
+  const { origin, ideasUrl, ideasFile } = await startServer(t);
+  const model = new AppDataModel(await connectApi(`${origin}/apps/admin/openapi.json`));
+  await send(ideasUrl, 'POST', IDEA);
+  const dataset = await model.exportDataset('idees');
+  assert.equal(dataset.collections.ideas[0].title, 'Agenda');
+
+  // Un fichier abîmé reste listé, peut être remplacé et est gardé en .bak.
+  await writeFile(ideasFile, '[{');
+  await model.load();
+  assert.deepEqual(model.datasetOf('idees').collections, [{ name: 'ideas', count: null }]);
+  await model.importDataset('idees', dataset);
+  assert.deepEqual(await (await fetch(ideasUrl)).json(), dataset.collections.ideas);
+  assert.equal(model.datasetOf('idees').collections[0].count, 1);
+  assert.equal(await readFile(`${ideasFile}.bak`, 'utf8'), '[{');
+});
+
+test('une restauration douteuse ne modifie rien', async (t) => {
+  const { origin, ideasUrl } = await startServer(t);
+  const model = new AppDataModel(await connectApi(`${origin}/apps/admin/openapi.json`));
+  await send(ideasUrl, 'POST', IDEA);
+  const before = await (await fetch(ideasUrl)).json();
+  const item = { ...IDEA, id: 'a' };
+  const dataset = (collections, app = 'idees') => ({ app, collections });
+  await assert.rejects(model.importDataset('idees', dataset({ ideas: [] }, 'admin')), /Mauvais fichier/);
+  await assert.rejects(model.importDataset('idees', dataset({ ideas: [item, { ...item, id: 'b', stage: 'Autre' }] })), /ideas\[1\]/);
+  await assert.rejects(model.importDataset('idees', dataset({ ideas: [item, item] })), /id en double/);
+  await assert.rejects(model.importDataset('idees', dataset({ ideas: [], '../x': [] })), /collection inconnue/);
+  await assert.rejects(model.importDataset('idees', { autre: 1 }), /Données refusées/);
+  await assert.rejects(model.importDataset('absente', dataset({}, 'absente')), /Aucune donnée locale/);
+  assert.deepEqual(await (await fetch(ideasUrl)).json(), before);
 });

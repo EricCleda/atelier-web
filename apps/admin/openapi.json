@@ -2,17 +2,23 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Administration",
-    "description": "Lit l’inventaire calculé à partir du code. Aucune donnée n’est enregistrée.",
-    "version": "1.0.0"
+    "description": "Inventaire calculé à partir du code, descriptions des applications et jeux de données.",
+    "version": "1.1.0"
   },
   "servers": [
     {
-      "url": "../../",
-      "description": "Racine du site, où se trouve registry.json"
+      "url": "../../api/admin",
+      "description": "Serveur local de l’atelier (npm start)"
     }
   ],
   "paths": {
     "/registry.json": {
+      "servers": [
+        {
+          "url": "../../",
+          "description": "Racine du site, où se trouve registry.json"
+        }
+      ],
       "get": {
         "operationId": "getRegistry",
         "summary": "Lit l’inventaire",
@@ -26,6 +32,164 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/descriptions": {
+      "get": {
+        "operationId": "listDescriptions",
+        "summary": "Liste les descriptions modifiées",
+        "responses": {
+          "200": {
+            "description": "Une par application modifiée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Description"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/descriptions/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Dossier de l’application, par exemple « idees »",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "operationId": "saveDescription",
+        "summary": "Remplace la description d’une application",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewDescription"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enregistrée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Description"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "resetDescription",
+        "summary": "Revient à la description de app.json",
+        "responses": {
+          "204": {
+            "description": "Supprimée"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/datasets": {
+      "x-service": "datasets",
+      "get": {
+        "operationId": "listDatasets",
+        "summary": "Liste les applications qui enregistrent des données",
+        "responses": {
+          "200": {
+            "description": "Collections et nombre d’éléments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DatasetSummary"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/datasets/{id}": {
+      "x-service": "datasets",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Dossier de l’application",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "exportDataset",
+        "summary": "Lit toutes les données d’une application",
+        "responses": {
+          "200": {
+            "description": "Jeu de données",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "put": {
+        "operationId": "importDataset",
+        "summary": "Remplace les données d’une application",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Dataset"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Remplacées"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -57,6 +221,134 @@
             "type": "array",
             "items": {
               "type": "object"
+            }
+          }
+        }
+      },
+      "Description": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 500
+          }
+        }
+      },
+      "NewDescription": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "$ref": "#/components/schemas/Description/properties/text"
+          }
+        }
+      },
+      "DatasetSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "collections"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "collections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "count"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "null si le fichier est illisible"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Dataset": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "app",
+          "collections"
+        ],
+        "properties": {
+          "app": {
+            "type": "string"
+          },
+          "exportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "collections": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "title",
+          "status"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "Erreur (RFC 9457)",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
             }
           }
         }

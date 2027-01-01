@@ -9,7 +9,8 @@ const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 
 /**
  * Lit un contrat OpenAPI et permet d'appeler ses opérations par leur operationId.
- * L'adresse de l'API vient de « servers » ; relative, elle part du contrat.
+ * L'adresse de l'API vient de « servers » ; relative, elle part du contrat. Un
+ * chemin peut avoir ses propres « servers », prioritaires.
  *
  * @example
  * const api = await connectApi(new URL('../openapi.json', import.meta.url));
@@ -19,11 +20,12 @@ const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
  */
 export async function connectApi(contractUrl) {
   const contract = await getJson(contractUrl);
-  const base = new URL(contract.servers[0].url, contractUrl).href.replace(/\/$/, '');
   const operations = new Map();
   for (const [route, pathItem] of Object.entries(contract.paths)) {
+    const [server] = pathItem.servers ?? contract.servers;
+    const base = new URL(server.url, contractUrl).href.replace(/\/$/, '');
     for (const method of METHODS) {
-      if (pathItem[method]) operations.set(pathItem[method].operationId, { route, method: method.toUpperCase() });
+      if (pathItem[method]) operations.set(pathItem[method].operationId, { base, route, method: method.toUpperCase() });
     }
   }
   return {
@@ -34,7 +36,7 @@ export async function connectApi(contractUrl) {
         if (params[name] === undefined) throw new Error(`${operationId} : paramètre « ${name} » manquant`);
         return encodeURIComponent(params[name]);
       });
-      return requestJson(base + route, { method: operation.method, body });
+      return requestJson(operation.base + route, { method: operation.method, body });
     },
   };
 }

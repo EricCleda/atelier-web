@@ -56,15 +56,16 @@ $env:PORT=9000; $env:DATA_DIR="D:\mes-donnees"; npm start
 
 | Chemin | Méthode | Effet |
 | --- | --- | --- |
-| `/contacts` | `get` | liste, du plus ancien au plus récent |
+| `/contacts` | `get` | liste, du plus ancien au plus récent ; obligatoire, car la sauvegarde s'appuie dessus |
 | `/contacts` | `post` | ajoute ; le serveur choisit l'`id` |
 | `/contacts/{id}` | `get` | lit un élément |
+| `/contacts/{id}` | `put` | crée ou remplace l'élément entier ; l'appelant choisit l'`id` |
 | `/contacts/{id}` | `patch` | remplace les champs envoyés, garde les autres |
 | `/contacts/{id}` | `delete` | supprime |
 
 **3. Un `operationId` unique par opération.** C'est le nom utilisé dans le code : `listContacts`, `createContact`…
 
-**4. Le schéma des corps** de `post` et `patch`. Le serveur refuse ce qui n'y correspond pas. Gardez `"additionalProperties": false` pour refuser les champs inconnus.
+**4. Le schéma des corps** de `post`, `put` et `patch`, et celui des éléments de la liste, qui sert à vérifier une restauration. Le serveur refuse ce qui n'y correspond pas. Gardez `"additionalProperties": false` pour refuser les champs inconnus.
 
 Contraintes appliquées : `type`, `enum`, `required`, `properties`, `additionalProperties`, `items`, `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, et `$ref` vers le même fichier. `format` et `default` sont de simples indications.
 
@@ -96,7 +97,7 @@ Elles suivent le format Problem Details ([RFC 9457](https://www.rfc-editor.org/r
 | 403 | appel par un autre nom que `localhost` ou `127.0.0.1` |
 | 404 | chemin absent du contrat, ou élément supprimé |
 | 405 | méthode absente du contrat |
-| 413 | corps de plus de 1 Mo |
+| 413 | corps de plus de 1 Mo (50 Mo pour une restauration) |
 | 415 | il manque `Content-Type: application/json` |
 | 422 | données contraires au schéma ; `detail` dit lesquelles |
 | 500 | fichier de données ou contrat illisible ; voir le terminal |
@@ -105,7 +106,13 @@ Elles suivent le format Problem Details ([RFC 9457](https://www.rfc-editor.org/r
 
 Mettez son adresse dans `servers`, par exemple `https://api.exemple.fr/v1`. Le client appelle alors ce serveur, et le serveur local n'enregistre plus rien pour cette application. Ce serveur doit autoriser l'adresse de vos pages (CORS). L'authentification n'est pas prise en charge.
 
-L'administration utilise ce principe : son contrat désigne `registry.json`, qui est calculé et non enregistré.
+Un chemin peut aussi avoir ses propres `servers`, prioritaires. L'administration s'en sert pour `registry.json`, qui est calculé et non enregistré.
+
+## Sauvegarder et restaurer
+
+L'administration sauvegarde et restaure les données de chaque application : voir son onglet Aide. Elle utilise `/api/admin/datasets/{app}` : `get` lit un jeu de données, `put` le remplace après l'avoir comparé au contrat de l'application. Une collection absente du fichier n'est pas modifiée.
+
+Dans le contrat de l'administration, `"x-service": "datasets"` indique que ces chemins sont traités par `tools/lib/datasets.js` et non enregistrés comme une collection.
 
 ## Limites
 

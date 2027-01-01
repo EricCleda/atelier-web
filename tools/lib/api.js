@@ -3,10 +3,13 @@
  * disponible sous /api/<app>/ et enregistre ses données avec JsonStore.
  */
 import { randomUUID } from 'node:crypto';
-import { bodySchema, isStoredLocally, readContract, validate } from './openapi.js';
+import { exportDataset, importDataset, listDatasets } from './datasets.js';
+import { bodySchema, readStoredContract, validate } from './openapi.js';
 import { Problem } from './problem.js';
 
+const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 const MAX_BODY_BYTES = 1_000_000;
+const MAX_DATASET_BYTES = 50_000_000;
 const ROUTE = /^\/api\/([a-z][a-z0-9-]*)\/([a-z][a-z0-9-]*)(?:\/([^/]+))?$/;
 const LOCAL_HOST = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
 
@@ -42,23 +45,34 @@ async function handle(request, pathname, root, store) {
   const [, appId, collection, rawId] = ROUTE.exec(pathname) ?? [];
   const contract = appId && (await readStoredContract(root, appId));
   const pathItem = contract?.paths?.[rawId === undefined ? `/${collection}` : `/${collection}/{id}`];
-  if (!pathItem) throw new Problem(404, 'API introuvable', `${pathname} n’est décrit dans aucun contrat OpenAPI.`);
+  if (!pathItem || pathItem.servers) throw new Problem(404, 'API introuvable', `${pathname} n’est décrit dans aucun contrat OpenAPI.`);
 
   const method = request.method.toLowerCase();
-  const operation = ['get', 'post', 'patch', 'delete'].includes(method) && pathItem[method];
+  const operation = METHODS.includes(method) && pathItem[method];
   if (!operation) {
-    const allowed = Object.keys(pathItem).filter((key) => ['get', 'post', 'patch', 'delete'].includes(key));
+    const allowed = Object.keys(pathItem).filter((key) => METHODS.includes(key));
     throw new Problem(405, 'Méthode non prévue', undefined, { Allow: allowed.join(', ').toUpperCase() });
   }
 
-  const body = ['post', 'patch'].includes(method) ? await readBody(request, operation, contract) : undefined;
+  const isDataset = pathItem['x-service'] === 'datasets';
+  const maxBytes = isDataset ? MAX_DATASET_BYTES : MAX_BODY_BYTES;
+  const body = ['post', 'put', 'patch'].includes(method) ? await readBody(request, operation, contract, maxBytes) : undefined;
+  const id = rawId === undefined ? undefined : decodeId(rawId);
+  if (isDataset) return handleDataset({ method, body, id, root, store });
   if (rawId === undefined) {
     if (method === 'get') return { status: 200, body: await store.read(appId, collection) };
     const item = { ...body, id: randomUUID() };
     await store.update(appId, collection, (items) => [...items, item]);
     return { status: 201, body: item, headers: { Location: `${pathname}/${item.id}` } };
   }
-  return handleItem({ method, body, id: rawId, appId, collection, store });
+  return handleItem({ method, body, id, appId, collection, store });
+}
+
+async function handleDataset({ method, body, id, root, store }) {
+  if (id === undefined) return { status: 200, body: await listDatasets(root, store) };
+  if (method === 'get') return { status: 200, body: await exportDataset(root, store, id) };
+  await importDataset(root, store, id, body);
+  return { status: 204 };
 }
 
 async function handleItem({ method, body, id, appId, collection, store }) {
@@ -75,6 +89,14 @@ async function handleItem({ method, body, id, appId, collection, store }) {
     });
     return { status: 204 };
   }
+  if (method === 'put') {
+    // L'appelant choisit l'id : répéter la demande donne le même résultat.
+    const item = { ...body, id };
+    await store.update(appId, collection, (items) =>
+      items.some((known) => known.id === id) ? items.map((known) => (known.id === id ? item : known)) : [...items, item],
+    );
+    return { status: 200, body: item };
+  }
   let updated;
   await store.update(appId, collection, (items) => {
     const current = find(items);
@@ -84,17 +106,15 @@ async function handleItem({ method, body, id, appId, collection, store }) {
   return { status: 200, body: updated };
 }
 
-async function readStoredContract(root, appId) {
+function decodeId(rawId) {
   try {
-    const contract = await readContract(root, appId);
-    return isStoredLocally(contract, appId) ? contract : undefined;
-  } catch (error) {
-    if (error.code === 'ENOENT') return undefined;
-    throw error;
+    return decodeURIComponent(rawId);
+  } catch {
+    throw new Problem(400, 'Adresse invalide');
   }
 }
 
-async function readBody(request, operation, contract) {
+async function readBody(request, operation, contract, maxBytes) {
   // Exiger ce type empêche aussi un autre site d'écrire ici : le navigateur
   // demanderait d'abord une autorisation CORS, que ce serveur n'accorde pas.
   if (request.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
@@ -104,7 +124,7 @@ async function readBody(request, operation, contract) {
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
-    if (size > MAX_BODY_BYTES) throw new Problem(413, 'Données trop volumineuses', undefined, { Connection: 'close' });
+    if (size > maxBytes) throw new Problem(413, 'Données trop volumineuses', undefined, { Connection: 'close' });
     chunks.push(chunk);
   }
   let body;
