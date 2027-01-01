@@ -4,18 +4,11 @@
  */
 import { randomUUID } from 'node:crypto';
 import { bodySchema, isStoredLocally, readContract, validate } from './openapi.js';
+import { Problem } from './problem.js';
 
 const MAX_BODY_BYTES = 1_000_000;
 const ROUTE = /^\/api\/([a-z][a-z0-9-]*)\/([a-z][a-z0-9-]*)(?:\/([^/]+))?$/;
 const LOCAL_HOST = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
-
-/** Erreur renvoyée au client au format Problem Details (RFC 9457). */
-class Problem extends Error {
-  constructor(status, title, detail, headers = {}) {
-    super(detail ?? title);
-    Object.assign(this, { status, title, detail, headers });
-  }
-}
 
 /**
  * @param {{root: string, store: import('./json-store.js').JsonStore}} options
