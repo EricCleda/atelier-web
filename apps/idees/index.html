@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Idées d’applications</title>
+    <link rel="stylesheet" href="../../shared/styles/base/base.css">
+    <link rel="stylesheet" href="../../shared/views/app-header/app-header.css">
+    <link rel="stylesheet" href="../../shared/views/search-field/search-field.css">
+    <link rel="stylesheet" href="css/idees.css">
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <app-header heading="Idées d’applications">
+      <a href="../admin/">Administration</a>
+    </app-header>
+    <main>
+      <h1>Quelle sera la prochaine ?</h1>
+      <form id="idea-form" class="idea-form">
+        <label>Nom de l’idée <input name="title" required maxlength="80"></label>
+        <label>À quoi servirait-elle ? <textarea name="note" rows="2"></textarea></label>
+        <button>Ajouter l’idée</button>
+      </form>
+      <search-field label="Rechercher une idée"></search-field>
+      <div id="idea-list" aria-live="polite"></div>
+    </main>
+  </body>
+</html>

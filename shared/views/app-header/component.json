@@ -1,0 +1,5 @@
+{
+  "name": "En-tête d’application",
+  "description": "Élément <app-header> : titre et navigation communs à toutes les applications.",
+  "version": "1.0.0"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Client HTTP",
+  "description": "Lit du JSON par HTTP avec des erreurs explicites.",
+  "version": "1.0.0"
+}

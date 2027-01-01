@@ -1,0 +1,5 @@
+{
+  "name": "Stockage local",
+  "description": "Enregistre des données JSON dans le navigateur, séparées par application.",
+  "version": "1.0.0"
+}

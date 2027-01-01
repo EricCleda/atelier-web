@@ -1,0 +1,55 @@
+/* Seul endroit où sont définies les couleurs, tailles et espacements. */
+:root {
+  color-scheme: light dark;
+
+  --color-page: #edf2f4;
+  --color-surface: #ffffff;
+  --color-text: #15303f;
+  --color-muted: #4d6674;
+  --color-line: #c3d0d7;
+  --color-accent: #0b6e8a;
+  --color-on-accent: #ffffff;
+  --color-danger: #a92f3b;
+
+  /* Une couleur par famille, identique dans tous les écrans. */
+  --color-apps: #15303f;
+  --color-models: #2d5fb3;
+  --color-views: #1c7a50;
+  --color-controllers: #7a46a8;
+  --color-services: #96600a;
+  --color-styles: #b03a6c;
+
+  --font: Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', sans-serif;
+  --text-sm: 0.875rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.875rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1.25rem;
+  --space-5: 2rem;
+  --space-6: 3rem;
+  --page-margin: clamp(1rem, 4vw, 3rem);
+  --radius: 4px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: #12232d;
+    --color-surface: #1a303c;
+    --color-text: #e6eff3;
+    --color-muted: #a3b8c3;
+    --color-line: #385261;
+    --color-accent: #63c3dd;
+    --color-on-accent: #0d2029;
+    --color-danger: #ff9ba3;
+    --color-apps: #e6eff3;
+    --color-models: #93b8f7;
+    --color-views: #76d0a3;
+    --color-controllers: #cda5f0;
+    --color-services: #e8b765;
+    --color-styles: #f29bc0;
+  }
+}

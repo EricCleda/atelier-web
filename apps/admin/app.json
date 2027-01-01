@@ -1,0 +1,6 @@
+{
+  "name": "Administration",
+  "description": "Affiche les applications, les composants partagés et leurs dépendances.",
+  "version": "1.0.0",
+  "status": "active"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "atelier-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plusieurs applications web et leurs composants partagés, sans framework ni compilation.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node tools/serve.js",
+    "registry": "node tools/build-registry.js",
+    "check": "node tools/build-registry.js --check",
+    "new": "node tools/new.js",
+    "test": "node --test"
+  }
+}

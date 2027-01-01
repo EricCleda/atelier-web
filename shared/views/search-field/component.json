@@ -1,0 +1,5 @@
+{
+  "name": "Champ de recherche",
+  "description": "Élément <search-field> : émet l’événement « search » à chaque frappe.",
+  "version": "1.0.0"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Routeur",
+  "description": "Associe une adresse (#/page/paramètre) à une fonction de contrôleur.",
+  "version": "1.0.0"
+}
