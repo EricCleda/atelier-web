@@ -1,172 +1,285 @@
 /**
- * Mise en page du schéma : une recette ne donne que le couloir et la colonne de
- * chaque élément. Tailles, espacements et tracé des flèches sont donc identiques
- * pour toutes les recettes, à l'écran, dans le PDF et dans les exports BPMN.
+ * Mise en page du schéma, calculée à partir des textes : les boîtes s'agrandissent
+ * ou les libellés passent à la ligne quand ils changent, et le tout tient sur une page.
+ *
+ * Une recette ne donne que la place relative de chaque élément : une ligne, un rang
+ * dans la ligne (chemins menés de front) et une colonne.
  *
  * @typedef {{x: number, y: number, width: number, height: number}} Box
  * @typedef {{x: number, y: number}} Point
+ * @typedef {{segments: import('./recipe.js').Segment[], width: number}} TextLine
  */
-import { displayLabel, ingredientsOf, LANES, stepNumbers } from './recipe.js';
+import { supplyLines } from './recipe.js';
+import { measureText } from './text-metrics.js';
 
-export const COLUMN_WIDTH = 200;
-/** Largeur des deux bandeaux verticaux : nom de la recette et nom du couloir. */
-export const HEADER_WIDTH = 60;
-export const LINE_HEIGHT = 16;
-const BAND_WIDTH = 30;
-const ROW_HEIGHT = 190;
-/** Axe des éléments dans une rangée : la place au-dessus accueille ingrédients et libellés. */
-const ROW_AXIS = 120;
-const CHANNEL_OFFSET = 56;
-const CHAR_WIDTH = 7.2;
-const SIZES = {
-  start: [36, 36], end: [36, 36], timer: [36, 36],
-  decision: [50, 50], merge: [50, 50], parallel: [50, 50],
-  task: [150, 80],
-};
-const GATEWAYS = ['decision', 'merge', 'parallel'];
+/** Largeur visée : à cette échelle, le texte reste lisible sur une page A4 en paysage. */
+const PAGE_WIDTH = 1290;
+const MARGIN = 30;
+const GAP = 32;
+const ROW_GAP = 20;
+const LINE_GAP = 34;
+export const BADGE = { radius: 12, offset: 20, textOffset: 38 };
+export const FONT = { title: 13.5, note: 12.5, supply: 12, label: 12.5, flow: 12 };
+export const LINE_HEIGHT = { title: 17, note: 16, supply: 15.5, label: 15.5, flow: 15 };
+const EVENT_SIZE = 32;
+const GATEWAY_SIZE = 42;
+const TASK_PADDING = 11;
+const SUPPLY_GAP = 15;
+const SUPPLY_INDENT = 11;
+/** Hauteur d'arrivée, sous l'axe, des flèches secondaires : elles ne se confondent pas avec la principale. */
+const SIDE_PORT = 16;
+const LABEL_WIDTH = 92;
 
-/** Coupe un texte en lignes, d'après une largeur moyenne de caractère. */
-export function wrap(text, width) {
-  const capacity = Math.floor(width / CHAR_WIDTH);
-  const lines = [];
-  let line = '';
-  // En français, une espace précède « ? » et « : » : ils ne doivent pas passer seuls à la ligne.
-  for (let word of text.split(/\s+(?![?!:;»])/)) {
-    while (word.length > capacity) {
-      if (line) lines.push(line);
-      line = '';
-      lines.push(word.slice(0, capacity));
-      word = word.slice(capacity);
-    }
-    if (line && line.length + 1 + word.length > capacity) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = line ? `${line} ${word}` : word;
+/**
+ * Répartit des morceaux de texte sur plusieurs lignes, selon leur largeur réelle.
+ * @param {import('./recipe.js').Segment[]} segments
+ * @returns {TextLine[]}
+ */
+export function wrap(segments, maxWidth, size) {
+  const lines = [{ segments: [], width: 0 }];
+  for (const segment of segments) {
+    // Une espace précède « ? » et « : » en français ; une quantité reste d'un seul tenant.
+    const glued = segment.text.replace(/\s+(?=[?!:;»])/g, '\u00a0').replace(/(≈|\d)\s+(?=[\d\p{L}°])/gu, '$1\u00a0').replace(/c\. à (?=soupe|café)/g, 'c.\u00a0à\u00a0');
+    for (const word of glued.split(/(?<=[ \n])/)) {
+      const text = word.replace('\n', ' ');
+      const visible = measureText(text.trimEnd(), size, segment.bold);
+      let line = lines.at(-1);
+      if (line.segments.length > 0 && line.width + visible > maxWidth) {
+        line = { segments: [], width: 0 };
+        lines.push(line);
+      }
+      const last = line.segments.at(-1);
+      if (last && last.path === segment.path && last.bold === segment.bold) last.text += text;
+      else line.segments.push({ ...segment, text });
+      line.width += measureText(text, size, segment.bold);
     }
   }
-  return line ? [...lines, line] : lines;
+  return lines.map(({ segments: content }) => {
+    content.at(-1).text = content.at(-1).text.trimEnd();
+    content[0].text = content[0].text.trimStart();
+    return { segments: content, width: content.reduce((total, { text, bold }) => total + measureText(text, size, bold), 0) };
+  });
 }
 
 /**
  * @param {import('./recipe.js').Recipe} recipe
  */
 export function layoutRecipe(recipe) {
-  const columns = Math.max(...recipe.nodes.map(({ column }) => column)) + 1;
-  const width = HEADER_WIDTH + columns * COLUMN_WIDTH;
-  const numbers = stepNumbers(recipe);
+  const bands = [];
+  for (const node of recipe.nodes) (bands[node.line] ??= []).push(node);
+  const planned = bands.map((nodes) => planColumns(recipe, nodes));
+  // Une ligne trop chargée élargit tout le schéma : il sera réduit à l'affichage, jamais coupé.
+  const width = Math.max(PAGE_WIDTH, ...planned.map((plan) => plan.width + 2 * MARGIN));
 
-  const lanes = [];
-  for (const id of LANES) {
-    const rows = recipe.nodes.filter(({ lane }) => lane === id).map(({ row = 0 }) => row + 1);
-    if (rows.length === 0) continue;
-    const y = lanes.length === 0 ? 0 : lanes.at(-1).y + lanes.at(-1).height;
-    lanes.push({ id, x: BAND_WIDTH, y, width: width - BAND_WIDTH, height: Math.max(...rows) * ROW_HEIGHT });
+  const layout = { width, height: 0, shapes: new Map(), texts: new Map(), supplies: new Map(), edges: new Map(), crossings: 0 };
+  const grid = [];
+  let y = 0;
+  planned.forEach((plan, line) => {
+    stretch(plan, width - 2 * MARGIN);
+    grid[line] = placeLine(recipe, bands[line], plan, y, layout);
+    y = grid[line].bottom + LINE_GAP;
+  });
+  layout.height = y - LINE_GAP;
+  routeFlows(recipe, grid, layout);
+  return layout;
+}
+
+/** Cherche la plus grande largeur de texte avec laquelle la ligne tient dans la page. */
+function planColumns(recipe, nodes) {
+  const columns = Math.max(...nodes.map(({ column }) => column)) + 1;
+  const gaps = Array.from({ length: columns - 1 }, (_, column) => {
+    const answers = recipe.flows.filter(({ from, label }) => label && nodes.some((node) => node.id === from && node.column === column));
+    return Math.max(GAP, ...answers.map(({ label }) => measureText(label, FONT.flow) + 24));
+  });
+  let plan;
+  for (let limit = 250; limit >= 120; limit -= 10) {
+    const blocks = new Map(nodes.map((node) => [node.id, measureNode(recipe, node, limit)]));
+    const widths = Array.from({ length: columns }, (_, column) =>
+      Math.max(0, ...nodes.filter((node) => node.column === column).map(({ id }) => blocks.get(id).width)),
+    );
+    const sum = (list) => list.reduce((total, value) => total + value, 0);
+    plan = { blocks, widths, gaps, width: sum(widths) + sum(gaps) };
+    if (plan.width <= PAGE_WIDTH - 2 * MARGIN) break;
+  }
+  return plan;
+}
+
+/** Répartit la place restante entre les colonnes, sans trop écarter une ligne courte. */
+function stretch(plan, available) {
+  const extra = available - plan.width;
+  const perGap = Math.min(extra / Math.max(plan.gaps.length, 1), 55);
+  plan.gaps = plan.gaps.map((gap) => gap + perGap);
+}
+
+/** Textes et dimensions d'un élément, avant de connaître sa place. */
+function measureNode(recipe, node, limit) {
+  const path = `nodes.${node.id}`;
+  const widest = (lines) => Math.max(0, ...lines.map(({ width }) => width));
+  if (node.type === 'task') {
+    const inner = limit - BADGE.textOffset - TASK_PADDING;
+    const title = wrap([{ text: node.label, path: `${path}.label`, bold: true }], inner, FONT.title);
+    const note = node.note ? wrap([{ text: node.note, path: `${path}.note` }], inner, FONT.note) : [];
+    const supplies = supplyLines(recipe, node).flatMap((segments) => wrap(segments, limit - SUPPLY_INDENT * 2, FONT.supply));
+    const height = Math.max(46, title.length * LINE_HEIGHT.title + note.length * LINE_HEIGHT.note + 2 * TASK_PADDING);
+    const suppliesHeight = supplies.length * LINE_HEIGHT.supply + 6;
+    return {
+      title, note, supplies, height, suppliesHeight,
+      width: Math.max(widest(title) + BADGE.textOffset + TASK_PADDING, widest(note) + BADGE.textOffset + TASK_PADDING, widest(supplies) + SUPPLY_INDENT * 2),
+      above: height / 2,
+      below: height / 2 + (supplies.length > 0 ? SUPPLY_GAP + suppliesHeight : 0),
+    };
+  }
+  const size = ['start', 'end'].includes(node.type) ? EVENT_SIZE : GATEWAY_SIZE;
+  const label = node.label ? wrap([{ text: node.label, path: `${path}.label`, bold: true }], LABEL_WIDTH, FONT.label) : [];
+  const labelHeight = label.length > 0 ? label.length * LINE_HEIGHT.label + 5 : 0;
+  // La question est au-dessus du losange : le dessous est réservé aux flèches.
+  const isAbove = node.type === 'decision';
+  return {
+    label, size, isAbove,
+    width: Math.max(size, widest(label)),
+    above: size / 2 + (isAbove ? labelHeight : 0),
+    below: size / 2 + (isAbove ? 0 : labelHeight),
+  };
+}
+
+/** Place les éléments d'une ligne. Renvoie les repères utiles au tracé des flèches. */
+function placeLine(recipe, nodes, plan, top, layout) {
+  const lefts = [];
+  plan.widths.reduce((x, width, column) => {
+    lefts[column] = x;
+    return x + width + (plan.gaps[column] ?? 0);
+  }, MARGIN);
+  const rights = lefts.map((x, column) => x + plan.widths[column]);
+
+  // Un détour (boucle ou étape sautée) passe sous les éléments qu'il contourne.
+  const detours = new Map();
+  for (const flow of recipe.flows) {
+    const from = nodes.find(({ id }) => id === flow.from);
+    const to = nodes.find(({ id }) => id === flow.to);
+    if (!from || !to || from.row !== to.row) continue;
+    const [first, last] = from.column > to.column ? [to.column + 1, from.column - 1] : [from.column + 1, to.column - 1];
+    const between = nodes.filter((node) => node.row === from.row && node.column >= first && node.column <= last);
+    if (from.column < to.column && between.length === 0) continue;
+    const depth = Math.max(plan.blocks.get(from.id).below + 8, ...between.map(({ id }) => plan.blocks.get(id).below));
+    detours.set(flow.id, depth + 13);
   }
 
-  const shapes = new Map();
-  for (const node of recipe.nodes) {
-    const [w, h] = SIZES[node.type];
-    const axis = lanes.find(({ id }) => id === node.lane).y + (node.row ?? 0) * ROW_HEIGHT + ROW_AXIS;
-    const center = HEADER_WIDTH + (node.column + 0.5) * COLUMN_WIDTH;
-    shapes.set(node.id, { x: center - w / 2, y: axis - h / 2, width: w, height: h });
+  const axes = [];
+  let bottom = top;
+  const rows = Math.max(...nodes.map(({ row }) => row)) + 1;
+  for (let row = 0; row < rows; row++) {
+    const inRow = nodes.filter((node) => node.row === row);
+    const blocks = inRow.map(({ id }) => plan.blocks.get(id));
+    axes[row] = bottom + (row > 0 ? ROW_GAP : 0) + Math.max(0, ...blocks.map(({ above }) => above));
+    const channels = recipe.flows.filter(({ id, from }) => detours.has(id) && inRow.some((node) => node.id === from));
+    bottom = axes[row] + Math.max(0, ...blocks.map(({ below }) => below), ...channels.map(({ id }) => detours.get(id) + 4));
   }
 
-  const labels = new Map();
-  const supplies = new Map();
-  for (const node of recipe.nodes) {
-    const box = shapes.get(node.id);
+  for (const node of nodes) {
+    const block = plan.blocks.get(node.id);
+    const columnWidth = plan.widths[node.column];
+    const axis = axes[node.row];
+    const center = lefts[node.column] + columnWidth / 2;
     if (node.type === 'task') {
-      const ingredients = ingredientsOf(recipe, node);
-      if (ingredients.length > 0) supplies.set(node.id, supplyBox(box, ingredients));
-    } else if (node.label) {
-      labels.set(node.id, labelBox(box, displayLabel(node, numbers)));
+      layout.shapes.set(node.id, { x: lefts[node.column], y: axis - block.height / 2, width: columnWidth, height: block.height });
+      layout.texts.set(node.id, { title: block.title, note: block.note });
+      if (block.supplies.length > 0) {
+        const box = { x: lefts[node.column] + SUPPLY_INDENT, y: axis + block.height / 2 + SUPPLY_GAP, width: columnWidth - SUPPLY_INDENT, height: block.suppliesHeight };
+        const x = box.x + 8;
+        layout.supplies.set(node.id, { box, lines: block.supplies, link: [{ x, y: box.y - SUPPLY_GAP }, { x, y: box.y }] });
+      }
+      continue;
     }
+    const { size, label, isAbove } = block;
+    const shape = { x: center - size / 2, y: axis - size / 2, width: size, height: size };
+    layout.shapes.set(node.id, shape);
+    if (label.length === 0) continue;
+    const width = Math.max(...label.map((line) => line.width));
+    const height = label.length * LINE_HEIGHT.label;
+    layout.texts.set(node.id, { label, box: { x: center - width / 2, y: isAbove ? shape.y - 4 - height : shape.y + size + 5, width, height } });
   }
+  return { top, bottom, axes, lefts, rights, detours };
+}
 
+function routeFlows(recipe, grid, layout) {
   const obstacles = [
-    ...shapes.values(),
-    ...[...labels.values()].map(({ box }) => box),
-    ...[...supplies.values()].flatMap(({ icon, label }) => [icon, label.box]),
+    ...layout.shapes.values(),
+    ...[...layout.texts.values()].flatMap(({ box }) => box ?? []),
+    ...[...layout.supplies.values()].map(({ box }) => box),
   ];
-  const edges = new Map();
-  let crossings = 0;
   for (const flow of recipe.flows) {
     const from = recipe.nodes.find(({ id }) => id === flow.from);
     const to = recipe.nodes.find(({ id }) => id === flow.to);
-    const routes = candidateRoutes(shapes.get(flow.from), shapes.get(flow.to), from, to);
-    const best = routes
-      .map((points) => ({ points, hits: countHits(points, obstacles), cost: countOverlaps(points, flow, recipe, edges) * 10 + points.length }))
-      .sort((a, b) => a.hits - b.hits || a.cost - b.cost)[0];
-    crossings += best.hits;
-    edges.set(flow.id, { points: best.points, label: flow.label ? flowLabel(best.points, flow.label) : undefined });
+    const best = candidateRoutes(flow, from, to, grid, layout)
+      .map((points) => ({ points, conflicts: countHits(points, obstacles) + countOverlaps(points, flow, from, recipe, layout.edges) }))
+      .sort((a, b) => a.conflicts - b.conflicts || a.points.length - b.points.length)[0];
+    const label = flow.label && flowLabel(best.points, flow);
+    layout.crossings += best.conflicts + (label ? obstacles.filter((box) => intersects(label.box, box)).length : 0);
+    layout.edges.set(flow.id, { points: best.points, label });
   }
-
-  const last = lanes.at(-1);
-  return { columns, width, height: last.y + last.height, lanes, shapes, labels, supplies, edges, crossings };
-}
-
-/** Libellé posé au-dessus d'un événement ou d'un losange, pour laisser le dessous aux flèches. */
-function labelBox(shape, text) {
-  const width = COLUMN_WIDTH - 40;
-  const lines = wrap(text, width);
-  const height = lines.length * LINE_HEIGHT;
-  return { lines, box: { x: shape.x + shape.width / 2 - width / 2, y: shape.y - 6 - height, width, height } };
-}
-
-/** Document « ingrédients », posé au-dessus de l'étape qui les utilise. */
-function supplyBox(shape, ingredients) {
-  const icon = { x: shape.x, y: shape.y - 62, width: 30, height: 40 };
-  const text = ingredients.map(({ name }) => name).join(', ');
-  const lines = wrap(text, shape.width - icon.width - 8);
-  const width = Math.max(...lines.map(({ length }) => length)) * CHAR_WIDTH;
-  const height = lines.length * LINE_HEIGHT;
-  const box = { x: icon.x + icon.width + 8, y: icon.y + icon.height / 2 - height / 2, width, height };
-  const center = icon.x + icon.width / 2;
-  return { icon, text, label: { lines, box }, link: [{ x: center, y: icon.y + icon.height }, { x: center, y: shape.y }] };
-}
-
-function flowLabel([start, next], text) {
-  const width = text.length * CHAR_WIDTH + 4;
-  const horizontal = start.y === next.y;
-  const right = next.x >= start.x;
-  const x = horizontal ? (right ? start.x + 6 : start.x - 6 - width) : start.x + 6;
-  const y = horizontal ? start.y - LINE_HEIGHT - 2 : next.y > start.y ? start.y + 6 : start.y - 6 - LINE_HEIGHT;
-  return { lines: [text], box: { x, y, width, height: LINE_HEIGHT } };
 }
 
 /** Tracés possibles, à angles droits. Les segments verticaux passent entre les colonnes. */
-function candidateRoutes(a, b, from, to) {
-  const start = { x: a.x + a.width, y: a.y + a.height / 2 };
-  const end = { x: b.x, y: b.y + b.height / 2 };
-  const startCenter = a.x + a.width / 2;
-  const endCenter = b.x + b.width / 2;
-  const gap = HEADER_WIDTH + 12;
-  const afterStart = gap - 12 + (from.column + 1) * COLUMN_WIDTH;
-  const beforeEnd = gap - 12 + to.column * COLUMN_WIDTH + (to.column === 0 ? 12 : 0);
+function candidateRoutes(flow, from, to, grid, layout) {
+  const a = layout.shapes.get(from.id);
+  const b = layout.shapes.get(to.id);
+  const axisA = a.y + a.height / 2;
+  const axisB = b.y + b.height / 2;
+  const centerA = a.x + a.width / 2;
+  const centerB = b.x + b.width / 2;
+  const right = { x: a.x + a.width, y: axisA };
+  const left = { x: b.x, y: axisB };
+  const line = grid[to.line];
+  const beforeB = to.column === 0 ? MARGIN / 2 : (line.rights[to.column - 1] + line.lefts[to.column]) / 2;
+  const afterB = line.rights[to.column] + 14;
   const routes = [];
   const add = (...points) => routes.push(simplify(points));
 
-  if (start.y === end.y && end.x > start.x) add(start, end);
-  const down = end.y > start.y;
-  if (GATEWAYS.includes(from.type) && start.y !== end.y && end.x > startCenter) {
-    add({ x: startCenter, y: down ? a.y + a.height : a.y }, { x: startCenter, y: end.y }, end);
+  if (from.line !== to.line) {
+    const x = layout.width - MARGIN / 2;
+    const y = line.top - LINE_GAP / 2;
+    add(right, { x, y: axisA }, { x, y }, { x: MARGIN / 2, y }, { x: MARGIN / 2, y: axisB }, left);
+    return routes;
   }
-  if (GATEWAYS.includes(to.type) && start.y !== end.y && endCenter > start.x) {
-    add(start, { x: endCenter, y: start.y }, { x: endCenter, y: down ? b.y : b.y + b.height });
+
+  const down = axisB > axisA;
+  const exit = { x: centerA, y: down ? a.y + a.height : a.y };
+  const entry = { x: centerB, y: down ? b.y : b.y + b.height };
+  const sidePort = axisB + SIDE_PORT;
+  if (axisA === axisB && left.x > right.x) add(right, left);
+  if (axisA !== axisB && from.type !== 'task') {
+    if (from.column === to.column) add(exit, entry);
+    if (left.x > centerA) add(exit, { x: centerA, y: axisB }, left);
   }
-  if (end.x > start.x) {
-    add(start, { x: afterStart, y: start.y }, { x: afterStart, y: end.y }, end);
-    add(start, { x: beforeEnd, y: start.y }, { x: beforeEnd, y: end.y }, end);
-  }
-  for (const channel of [start.y + CHANNEL_OFFSET, end.y + CHANNEL_OFFSET]) {
-    if (start.y === end.y) {
-      add({ x: startCenter, y: a.y + a.height }, { x: startCenter, y: channel }, { x: endCenter, y: channel }, { x: endCenter, y: b.y + b.height });
+  if (axisA !== axisB && left.x > right.x) {
+    if (to.type !== 'task') add(right, { x: centerB, y: axisA }, entry);
+    const afterA = (line.rights[from.column] + line.lefts[from.column + 1]) / 2;
+    for (const x of [beforeB, afterA]) {
+      add(right, { x, y: axisA }, { x, y: axisB }, left);
+      if (to.type === 'task') add(right, { x, y: axisA }, { x, y: sidePort }, { x: b.x, y: sidePort });
     }
-    add({ x: startCenter, y: a.y + a.height }, { x: startCenter, y: channel }, { x: beforeEnd, y: channel }, { x: beforeEnd, y: end.y }, end);
-    add(start, { x: afterStart, y: start.y }, { x: afterStart, y: channel }, { x: beforeEnd, y: channel }, { x: beforeEnd, y: end.y }, end);
   }
+  const under = { x: centerA, y: a.y + a.height };
+  const channel = axisA + (line.detours.get(flow.id) ?? a.height / 2 + 20);
+  if (to.column < from.column) {
+    add(under, { x: centerA, y: channel }, { x: afterB, y: channel }, { x: afterB, y: sidePort }, { x: b.x + b.width, y: sidePort });
+  } else if (to.column > from.column) {
+    add(under, { x: centerA, y: channel }, { x: beforeB, y: channel }, { x: beforeB, y: sidePort }, { x: b.x, y: sidePort });
+  }
+  if (routes.length === 0) add(right, left);
   return routes;
+}
+
+function flowLabel([start, next], { id, label }) {
+  const width = measureText(label, FONT.flow);
+  const isHorizontal = start.y === next.y;
+  const box = {
+    x: start.x + 7,
+    y: isHorizontal ? start.y - LINE_HEIGHT.flow - 3 : start.y + (next.y > start.y ? 2 : -2 - LINE_HEIGHT.flow),
+    width,
+    height: LINE_HEIGHT.flow,
+  };
+  return { lines: [{ segments: [{ text: label, path: `flows.${id}.label` }], width }], box };
 }
 
 function simplify(points) {
@@ -192,11 +305,19 @@ function crosses(a, b, { x, y, width, height }) {
   );
 }
 
-/** Flèches déjà tracées que ce trajet recouvrirait. Celles qui ont la même arrivée peuvent se rejoindre. */
-function countOverlaps(points, flow, recipe, edges) {
+function intersects(a, b) {
+  return a.x + a.width > b.x + 1 && a.x < b.x + b.width - 1 && a.y + a.height > b.y + 1 && a.y < b.y + b.height - 1;
+}
+
+/**
+ * Flèches déjà tracées que ce trajet recouvrirait. Deux flèches peuvent se rejoindre
+ * vers la même arrivée, ou partir ensemble d'un parallélisme, sans tromper le lecteur.
+ */
+function countOverlaps(points, flow, from, recipe, edges) {
   let overlaps = 0;
   for (const [id, edge] of edges) {
-    if (recipe.flows.find((other) => other.id === id).to === flow.to) continue;
+    const other = recipe.flows.find((candidate) => candidate.id === id);
+    if (other.to === flow.to || (other.from === flow.from && from.type === 'parallel')) continue;
     for (const [a, b] of segmentsOf(points)) {
       for (const [c, d] of segmentsOf(edge.points)) if (covers(a, b, c, d, 'x', 'y') || covers(a, b, c, d, 'y', 'x')) overlaps++;
     }

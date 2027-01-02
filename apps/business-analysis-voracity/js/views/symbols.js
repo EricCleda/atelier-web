@@ -1,49 +1,41 @@
 import { svg } from '../../../../shared/views/dom/dom.js';
 
 /**
- * Dessine un symbole BPMN dans une boîte. Sert au schéma et à la légende, qui
- * montrent donc toujours la même chose.
- * @param {'start'|'end'|'task'|'timer'|'decision'|'merge'|'parallel'|'supply'} type
+ * Dessine la forme d'un élément. Sert au schéma et à la légende, qui montrent donc
+ * toujours la même chose.
+ * @param {string} kind « start », « end », « decision », « parallel », « supply » ou la nature d'une étape
  * @param {import('../models/layout.js').Box} box
  */
-export function symbol(type, { x, y, width, height }) {
+export function symbol(kind, { x, y, width, height }) {
   const cx = x + width / 2;
   const cy = y + height / 2;
-  const mark = (d) => svg('path', { class: 'mark', d });
-  const group = (...children) => svg('g', { class: `symbol symbol--${type}` }, children);
-
-  switch (type) {
+  switch (kind) {
     case 'start':
     case 'end':
-      return group(svg('circle', { class: 'outline', cx, cy, r: width / 2 }));
-    case 'timer':
-      return group(
-        svg('circle', { class: 'outline', cx, cy, r: width / 2 }),
-        svg('circle', { class: 'mark', cx, cy, r: width / 2 - 4 }),
-        mark(`M${cx} ${cy - 8} V${cy} L${cx + 6} ${cy + 3}`),
-      );
-    case 'task':
-      return group(svg('rect', { class: 'outline', x, y, width, height, rx: 10 }), manualMark(x + 7, y + 7));
+      return svg('circle', { class: 'outline', cx, cy, r: width / 2 });
     case 'supply':
-      return group(
-        svg('path', { class: 'outline', d: `M${x} ${y} h${width - 10} l10 10 v${height - 10} h${-width} z` }),
-        mark(`M${x + width - 10} ${y} v10 h10`),
-      );
-    default: {
-      const diamond = svg('path', { class: 'outline', d: `M${cx} ${y} L${x + width} ${cy} L${cx} ${y + height} L${x} ${cy} Z` });
-      const arm = width * 0.16;
-      const plus = `M${cx - arm * 1.4} ${cy} h${arm * 2.8} M${cx} ${cy - arm * 1.4} v${arm * 2.8}`;
+      return svg('path', { class: 'bracket', d: `M${x + 8} ${y} H${x} V${y + height} H${x + 8}` });
+    case 'decision':
+    case 'parallel': {
+      const arm = width * (kind === 'parallel' ? 0.2 : 0.14);
+      const plus = `M${cx - arm} ${cy} h${arm * 2} M${cx} ${cy - arm} v${arm * 2}`;
       const cross = `M${cx - arm} ${cy - arm} l${arm * 2} ${arm * 2} M${cx + arm} ${cy - arm} l${-arm * 2} ${arm * 2}`;
-      return group(diamond, mark(type === 'parallel' ? plus : cross));
+      return svg(
+        'g',
+        {},
+        svg('path', { class: 'outline', d: `M${cx} ${y} L${x + width} ${cy} L${cx} ${y + height} L${x} ${cy} Z` }),
+        svg('path', { class: 'mark', d: kind === 'parallel' ? plus : cross }),
+      );
     }
+    default:
+      return svg('rect', { class: 'outline', x, y, width, height, rx: 8 });
   }
 }
 
-/** Petite main : marque BPMN d'une tâche manuelle. */
-function manualMark(x, y) {
-  return svg('path', {
-    class: 'mark',
-    d: `M${x + 7} ${y + 3} H${x + 3} Q${x} ${y + 3} ${x} ${y + 6} V${y + 9} Q${x} ${y + 12} ${x + 3} ${y + 12} H${x + 12}
-        M${x + 7} ${y + 3} L${x + 9} ${y} M${x + 6} ${y + 6} H${x + 16} M${x + 6} ${y + 9} H${x + 14}`,
-  });
+/** Symbole isolé, pour une légende. */
+export function symbolIcon(kind) {
+  const width = { start: 18, end: 18, decision: 22, parallel: 22, supply: 8 }[kind] ?? 24;
+  const height = width === 24 ? 16 : Math.max(width, 18);
+  const box = { x: 15 - width / 2, y: 13 - height / 2, width, height };
+  return svg('svg', { class: `diagram kind kind--${kind}`, width: 30, height: 26, viewBox: '0 0 30 26', 'aria-hidden': 'true' }, symbol(kind, box));
 }

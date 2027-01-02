@@ -19,14 +19,18 @@
   --color-services: #96600a;
   --color-styles: #b03a6c;
 
-  /* Schémas de processus : une couleur par nature d'élément. */
-  --color-step: var(--color-models);
-  --color-wait: var(--color-services);
-  --color-choice: var(--color-controllers);
-  --color-bound: var(--color-views);
-  --color-supply: var(--color-styles);
+  /* Schémas de processus : une couleur par nature d'activité, une pour les losanges. */
+  --color-prepare: #2a7d39;
+  --color-mix: #1d63b3;
+  --color-cook: #c8401a;
+  --color-rest: #6c46b8;
+  --color-assemble: #8d6d00;
+  --color-choice: #a8194a;
+  --color-flow: #574a59;
 
   --font: Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', sans-serif;
+  /* Polices de mêmes proportions : les schémas calculent leurs dimensions à partir d'elles. */
+  --font-diagram: Arial, Helvetica, 'Liberation Sans', Arimo, sans-serif;
   --text-sm: 0.875rem;
   --text-md: 1.0625rem;
   --text-lg: 1.375rem;
@@ -59,5 +63,12 @@
     --color-controllers: #cda5f0;
     --color-services: #e8b765;
     --color-styles: #f29bc0;
+    --color-prepare: #7fd08d;
+    --color-mix: #8dbdf5;
+    --color-cook: #ff9d7d;
+    --color-rest: #c3aaf5;
+    --color-assemble: #e2c353;
+    --color-choice: #ff8fb0;
+    --color-flow: #b9aebb;
   }
 }

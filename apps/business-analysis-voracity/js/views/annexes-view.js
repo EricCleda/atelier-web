@@ -1,6 +1,6 @@
-import { el, render, svg } from '../../../../shared/views/dom/dom.js';
+import { el, render } from '../../../../shared/views/dom/dom.js';
 import { textRenderer } from './editable-text.js';
-import { symbol } from './symbols.js';
+import { symbolIcon } from './symbols.js';
 
 /** Écran des annexes, communes à toutes les recettes. */
 export function renderAnnexes(screen, { annexes, editing, onToggleEditing }) {
@@ -17,7 +17,7 @@ export function renderAnnexes(screen, { annexes, editing, onToggleEditing }) {
   );
 }
 
-export function annexSection(annex, editing) {
+function annexSection(annex, editing) {
   const text = textRenderer('annexes', annex, editing);
   return el(
     'section',
@@ -28,14 +28,21 @@ export function annexSection(annex, editing) {
       'dl',
       {},
       annex.entries.flatMap((entry) => [
-        el('dt', {}, entry.symbol && icon(entry.symbol), text(`entries.${entry.id}.term`)),
+        el('dt', {}, entry.symbol && symbolIcon(entry.symbol), text(`entries.${entry.id}.term`)),
         el('dd', {}, text(`entries.${entry.id}.text`)),
       ]),
     ),
   );
 }
 
-function icon(type) {
-  const width = { task: 64, supply: 30 }[type] ?? 40;
-  return svg('svg', { class: 'diagram', width: 68, height: 44, 'aria-hidden': 'true' }, symbol(type, { x: 34 - width / 2, y: 2, width, height: 40 }));
+/** Légende courte à placer sous un schéma : les couleurs, puis les losanges expliqués. */
+export function diagramKey(legend) {
+  const isGateway = ({ symbol }) => ['decision', 'parallel'].includes(symbol);
+  const isActivity = ({ symbol }) => !isGateway({ symbol }) && !['start', 'end', 'supply'].includes(symbol);
+  return el(
+    'div',
+    { class: 'key' },
+    el('ul', {}, legend.entries.filter(isActivity).map(({ symbol, term }) => el('li', {}, symbolIcon(symbol), term))),
+    el('ul', {}, legend.entries.filter(isGateway).map(({ symbol, term, text }) => el('li', {}, symbolIcon(symbol), `${term} : ${text}`))),
+  );
 }

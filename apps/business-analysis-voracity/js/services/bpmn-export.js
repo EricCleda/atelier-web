@@ -7,21 +7,22 @@
  *   pour l'exécuter. Ces ajouts sont hors norme, dans leurs propres espaces de noms.
  */
 import { layoutRecipe } from '../models/layout.js';
-import { displayLabel, stepNumbers } from '../models/recipe.js';
+import { stepNumbers, supplyLines } from '../models/recipe.js';
 
 /**
  * Couleurs inscrites dans le fichier Camunda. Elles sont écrites ici car un fichier
  * exporté ne peut pas lire tokens.css, et doit être le même en thème clair et sombre.
  */
 const COLORS = {
-  start: ['#e3f3ea', '#1c7a50'],
-  end: ['#e3f3ea', '#1c7a50'],
-  task: ['#e4ecf8', '#2d5fb3'],
-  timer: ['#fbf0dc', '#96600a'],
-  decision: ['#f1e8f8', '#7a46a8'],
-  merge: ['#f1e8f8', '#7a46a8'],
-  parallel: ['#f1e8f8', '#7a46a8'],
-  supply: ['#fae7ef', '#b03a6c'],
+  start: ['#dff0e1', '#2a7d39'],
+  prepare: ['#dff0e1', '#2a7d39'],
+  mix: ['#dce8f6', '#1d63b3'],
+  cook: ['#f9e2dc', '#c8401a'],
+  rest: ['#e8e2f5', '#6c46b8'],
+  assemble: ['#f3ecd0', '#8d6d00'],
+  decision: ['#ffffff', '#a8194a'],
+  parallel: ['#ffffff', '#a8194a'],
+  end: ['#f9e2dc', '#c8401a'],
 };
 
 const STANDARD_NAMESPACES = {
@@ -40,11 +41,10 @@ const CAMUNDA_NAMESPACES = {
 
 /**
  * @param {import('../models/recipe.js').Recipe} recipe
- * @param {Record<string, string>} laneNames
  * @param {'standard'|'camunda'} variant
  * @returns {string}
  */
-export function exportBpmn(recipe, laneNames, variant) {
+export function exportBpmn(recipe, variant) {
   const camunda = variant === 'camunda';
   const layout = layoutRecipe(recipe);
   const processId = `Process_${recipe.id}`;
@@ -60,40 +60,40 @@ export function exportBpmn(recipe, laneNames, variant) {
       exporterVersion: '1.0',
       ...(camunda && { 'modeler:executionPlatform': 'Camunda Cloud', 'modeler:executionPlatformVersion': '8.6.0' }),
     },
-    tag('bpmn:collaboration', { id: 'Collaboration' }, tag('bpmn:participant', { id: 'Participant', name: recipe.title, processRef: processId })),
-    processXml(recipe, laneNames, layout, processId, camunda),
-    diagramXml(recipe, layout, camunda),
+    processXml(recipe, layout, processId, camunda),
+    diagramXml(recipe, layout, processId, camunda),
   );
   return `<?xml version="1.0" encoding="UTF-8"?>\n${content}\n`;
 }
 
-function processXml(recipe, laneNames, layout, processId, camunda) {
+/** Le cuisinier est le seul acteur : ni participant ni couloir, le processus se suffit. */
+function processXml(recipe, layout, processId, camunda) {
   const numbers = stepNumbers(recipe);
   return tag(
     'bpmn:process',
     { id: processId, name: recipe.title, isExecutable: camunda },
     tag('bpmn:documentation', {}, text(recipe.summary)),
-    tag(
-      'bpmn:laneSet',
-      { id: 'LaneSet' },
-      layout.lanes.map((lane) =>
-        tag(
-          'bpmn:lane',
-          { id: `Lane_${lane.id}`, name: laneNames[lane.id] },
-          recipe.nodes.filter((node) => node.lane === lane.id).map(({ id }) => tag('bpmn:flowNodeRef', {}, nodeId(id))),
-        ),
-      ),
-    ),
-    recipe.nodes.map((node) => nodeXml(recipe, node, displayLabel(node, numbers), layout, camunda)),
-    [...layout.supplies].map(([id, supply]) => [
-      tag('bpmn:dataObject', { id: `Data_${id}` }),
-      tag('bpmn:dataObjectReference', { id: `Supply_${id}`, name: supply.text, dataObjectRef: `Data_${id}` }),
-    ]),
+    recipe.nodes.map((node) => nodeXml(recipe, node, nodeName(node, numbers), camunda)),
     recipe.flows.map((flow) => flowXml(recipe, flow, camunda)),
+    // Les ingrédients sont des annotations : c'est leur forme à l'écran, et elles acceptent plusieurs lignes.
+    recipe.nodes.filter(({ id }) => layout.supplies.has(id)).map((node) => [
+      tag('bpmn:textAnnotation', { id: `Supply_${node.id}` }, tag('bpmn:text', {}, text(supplyText(recipe, node)))),
+      tag('bpmn:association', { id: `Association_${node.id}`, sourceRef: nodeId(node.id), targetRef: `Supply_${node.id}` }),
+    ]),
   );
 }
 
-function nodeXml(recipe, node, name, layout, camunda) {
+/** Libellé complet : « 2. Dorer les pommes », puis la précision à la ligne. */
+function nodeName(node, numbers) {
+  if (node.type !== 'task') return node.label;
+  return [`${numbers.get(node.id)}. ${node.label}`, node.note].filter(Boolean).join('\n');
+}
+
+function supplyText(recipe, node) {
+  return supplyLines(recipe, node).map((segments) => segments.map(({ text: part }) => part).join('')).join('\n');
+}
+
+function nodeXml(recipe, node, name, camunda) {
   const outgoing = recipe.flows.filter(({ from }) => from === node.id);
   const common = [
     node.details && tag('bpmn:documentation', {}, text(node.details)),
@@ -109,7 +109,6 @@ function nodeXml(recipe, node, name, layout, camunda) {
       return tag('bpmn:endEvent', attributes, common);
     case 'parallel':
       return tag('bpmn:parallelGateway', { ...attributes, gatewayDirection: direction(outgoing) }, common);
-    case 'merge':
     case 'decision':
       return tag(
         'bpmn:exclusiveGateway',
@@ -120,48 +119,10 @@ function nodeXml(recipe, node, name, layout, camunda) {
         },
         common,
       );
-    case 'timer':
-      return tag(
-        'bpmn:intermediateCatchEvent',
-        attributes,
-        common,
-        tag(
-          'bpmn:timerEventDefinition',
-          { id: `Timer_${node.id}` },
-          tag('bpmn:timeDuration', { 'xsi:type': 'bpmn:tFormalExpression' }, `PT${node.minutes}M`),
-        ),
-      );
     default:
       // Une étape est faite à la main. Camunda 8 ne présente à l'utilisateur que les « userTask ».
-      return tag(
-        camunda ? 'bpmn:userTask' : 'bpmn:manualTask',
-        attributes,
-        common,
-        layout.supplies.has(node.id) && supplyInput(node.id, camunda),
-      );
+      return tag(camunda ? 'bpmn:userTask' : 'bpmn:manualTask', attributes, common);
   }
-}
-
-/** Relie les ingrédients à l'étape. Camunda Modeler attend une « property » là où la norme prévoit un dataInput. */
-function supplyInput(id, camunda) {
-  const target = `Input_${id}`;
-  const association = tag(
-    'bpmn:dataInputAssociation',
-    { id: `Association_${id}` },
-    tag('bpmn:sourceRef', {}, `Supply_${id}`),
-    tag('bpmn:targetRef', {}, target),
-  );
-  if (camunda) return [tag('bpmn:property', { id: target, name: '__targetRef_placeholder' }), association];
-  return [
-    tag(
-      'bpmn:ioSpecification',
-      { id: `Specification_${id}` },
-      tag('bpmn:dataInput', { id: target }),
-      tag('bpmn:inputSet', { id: `InputSet_${id}` }, tag('bpmn:dataInputRefs', {}, target)),
-      tag('bpmn:outputSet', { id: `OutputSet_${id}` }),
-    ),
-    association,
-  ];
 }
 
 function flowXml(recipe, flow, camunda) {
@@ -177,8 +138,8 @@ function flowXml(recipe, flow, camunda) {
 
 /** Réponse suivie sans indication : celle qui avance, pour qu'une boucle finisse toujours. */
 function defaultFlow(recipe, decision) {
-  const column = ({ to }) => recipe.nodes.find(({ id }) => id === to).column;
-  return recipe.flows.filter(({ from }) => from === decision.id).reduce((best, flow) => (column(flow) > column(best) ? flow : best));
+  const rank = ({ to }) => recipe.nodes.findIndex(({ id }) => id === to);
+  return recipe.flows.filter(({ from }) => from === decision.id).reduce((best, flow) => (rank(flow) > rank(best) ? flow : best));
 }
 
 /** Variable Camunda qui porte la réponse ; un tiret y serait lu comme une soustraction. */
@@ -186,49 +147,58 @@ function answerVariable(id) {
   return `reponse_${id.replaceAll('-', '_')}`;
 }
 
-function diagramXml(recipe, layout, camunda) {
-  const color = (type, isEdge = false) => {
+function diagramXml(recipe, layout, processId, camunda) {
+  const color = (kind, isLine = false) => {
     if (!camunda) return {};
-    const [fill, stroke] = COLORS[type];
+    const [fill, stroke] = COLORS[kind];
     return {
       'bioc:stroke': stroke,
       'color:border-color': stroke,
-      ...(!isEdge && { 'bioc:fill': fill, 'color:background-color': fill }),
+      ...(!isLine && { 'bioc:fill': fill, 'color:background-color': fill }),
     };
   };
   const shape = (element, box, attributes, label) =>
     tag('bpmndi:BPMNShape', { id: `${element}_di`, bpmnElement: element, ...attributes }, bounds(box), label && labelXml(label));
   const edge = (element, points, attributes, label) =>
-    tag('bpmndi:BPMNEdge', { id: `${element}_di`, bpmnElement: element, ...attributes }, points.map(({ x, y }) => tag('di:waypoint', { x, y })), label && labelXml(label));
+    tag(
+      'bpmndi:BPMNEdge',
+      { id: `${element}_di`, bpmnElement: element, ...attributes },
+      points.map(({ x, y }) => tag('di:waypoint', { x: round(x), y: round(y) })),
+      label && labelXml(label),
+    );
+  const supplied = recipe.nodes.filter(({ id }) => layout.supplies.has(id));
 
   return tag(
     'bpmndi:BPMNDiagram',
     { id: 'Diagram' },
     tag(
       'bpmndi:BPMNPlane',
-      { id: 'Plane', bpmnElement: 'Collaboration' },
-      shape('Participant', { x: 0, y: 0, width: layout.width, height: layout.height }, { isHorizontal: true }),
-      layout.lanes.map((lane) => shape(`Lane_${lane.id}`, lane, { isHorizontal: true })),
+      { id: 'Plane', bpmnElement: processId },
       recipe.nodes.map((node) =>
         shape(
           nodeId(node.id),
           layout.shapes.get(node.id),
-          { ...(['decision', 'merge'].includes(node.type) && { isMarkerVisible: true }), ...color(node.type) },
-          layout.labels.get(node.id),
+          { ...(node.type === 'decision' && { isMarkerVisible: true }), ...color(node.activity ?? node.type) },
+          layout.texts.get(node.id)?.box,
         ),
       ),
-      [...layout.supplies].map(([id, { icon, label }]) => shape(`Supply_${id}`, icon, color('supply'), label)),
-      recipe.flows.map(({ id }) => edge(flowId(id), layout.edges.get(id).points, {}, layout.edges.get(id).label)),
-      [...layout.supplies].map(([id, { link }]) => edge(`Association_${id}`, link, color('supply', true))),
+      supplied.map(({ id, activity }) => shape(`Supply_${id}`, annotationBox(layout.supplies.get(id).box), color(activity, true))),
+      recipe.flows.map(({ id }) => edge(flowId(id), layout.edges.get(id).points, {}, layout.edges.get(id).label?.box)),
+      supplied.map(({ id, activity }) => edge(`Association_${id}`, layout.supplies.get(id).link, color(activity, true))),
     ),
   );
+}
+
+/** Les éditeurs BPMN ajoutent leurs propres marges autour du texte d'une annotation. */
+function annotationBox({ x, y, width, height }) {
+  return { x, y, width: width + 16, height: height + 6 };
 }
 
 const nodeId = (id) => `Node_${id}`;
 const flowId = (id) => `Flow_${id}`;
 const direction = (outgoing) => (outgoing.length > 1 ? 'Diverging' : 'Converging');
-const bounds = ({ x, y, width, height }) => tag('dc:Bounds', { x, y, width: round(width), height });
-const labelXml = ({ box }) => tag('bpmndi:BPMNLabel', {}, bounds(box));
+const bounds = ({ x, y, width, height }) => tag('dc:Bounds', { x: round(x), y: round(y), width: round(width), height: round(height) });
+const labelXml = (box) => tag('bpmndi:BPMNLabel', {}, bounds(box));
 const round = (value) => Math.round(value * 10) / 10;
 
 /** Crée un élément XML. Les enfants sont du XML déjà formé : passer les textes par text(). */

@@ -7,7 +7,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { CookbookModel } from '../apps/business-analysis-voracity/js/models/cookbook-model.js';
 import { layoutRecipe, wrap } from '../apps/business-analysis-voracity/js/models/layout.js';
-import { findRecipeIssues, formatMinutes, LANES, laneNames, nextSteps } from '../apps/business-analysis-voracity/js/models/recipe.js';
+import { findRecipeIssues, formatMinutes, nextSteps, supplyLines } from '../apps/business-analysis-voracity/js/models/recipe.js';
+import { measureText } from '../apps/business-analysis-voracity/js/models/text-metrics.js';
 import { compareTexts, listTexts, setText } from '../apps/business-analysis-voracity/js/models/texts.js';
 import { exportBpmn } from '../apps/business-analysis-voracity/js/services/bpmn-export.js';
 import { connectApi } from '../shared/services/api/api.js';
@@ -22,23 +23,21 @@ const annexes = await readData('annexes');
 
 /** Recette minimale, indépendante du contenu du recueil. */
 const SAMPLE = {
-  id: 'essai', title: 'Essai <1> & "2"', summary: 'Résumé', edits: [],
-  times: { preparation: 1, cooking: 2, rest: 3 }, equipment: [], tips: [],
+  id: 'essai', title: 'Essai <1> & "2"', summary: 'Résumé', servings: '1 verre', edits: [], equipment: [], tips: [], groups: [],
   ingredients: [{ id: 'eau', quantity: '1 l', name: 'eau' }],
   nodes: [
-    { id: 'debut', type: 'start', lane: 'work', column: 0, label: 'Soif' },
-    { id: 'boucle', type: 'merge', lane: 'work', column: 1 },
-    { id: 'verser', type: 'task', lane: 'work', column: 2, label: 'Verser', details: 'Versez.', ingredients: ['eau'] },
-    { id: 'attendre', type: 'timer', lane: 'work', column: 3, label: 'Attendre', minutes: 90 },
-    { id: 'encore-soif', type: 'decision', lane: 'work', column: 4, label: 'Encore ?' },
-    { id: 'fin', type: 'end', lane: 'table', column: 5, label: 'Servi' },
+    { id: 'debut', type: 'start', line: 0, row: 0, column: 0, label: 'Soif' },
+    { id: 'verser', type: 'task', line: 0, row: 0, column: 1, activity: 'mix', label: 'Verser', note: 'sans déborder', details: 'Versez.', supplies: [{ id: 'eau', ingredient: 'eau' }] },
+    { id: 'attendre', type: 'task', line: 0, row: 0, column: 2, activity: 'rest', label: 'Attendre', note: '5 min', details: 'Attendez.' },
+    { id: 'encore-soif', type: 'decision', line: 0, row: 0, column: 3, label: 'Encore ?' },
+    { id: 'fin', type: 'end', line: 1, row: 0, column: 0, label: 'Servi' },
   ],
   flows: [
-    { id: 'a', from: 'debut', to: 'boucle' }, { id: 'b', from: 'boucle', to: 'verser' }, { id: 'c', from: 'verser', to: 'attendre' },
-    { id: 'd', from: 'attendre', to: 'encore-soif' }, { id: 'oui', from: 'encore-soif', to: 'boucle', label: 'Oui' },
-    { id: 'non', from: 'encore-soif', to: 'fin', label: 'Non' },
+    { id: 'a', from: 'debut', to: 'verser' }, { id: 'b', from: 'verser', to: 'attendre' }, { id: 'c', from: 'attendre', to: 'encore-soif' },
+    { id: 'oui', from: 'encore-soif', to: 'verser', label: 'Oui' }, { id: 'non', from: 'encore-soif', to: 'fin', label: 'Non' },
   ],
 };
+const plain = (lines) => lines.map((segments) => segments.map(({ text }) => text).join(''));
 
 test('chaque recette du recueil respecte les conventions', async (t) => {
   const contract = await readContract(root, APP);
@@ -46,32 +45,34 @@ test('chaque recette du recueil respecte les conventions', async (t) => {
     await t.test(recipe.title, () => {
       assert.deepEqual(validate(recipe, contract.components.schemas.Recipe, contract), []);
       assert.deepEqual(findRecipeIssues(recipe), []);
-      assert.equal(layoutRecipe(recipe).crossings, 0, 'une flèche traverse un élément');
+      const layout = layoutRecipe(recipe);
+      assert.equal(layout.crossings, 0, 'une flèche ou un libellé recouvre autre chose');
+      // Au-delà, le schéma serait réduit au point de devenir difficile à lire sur sa page A4.
+      assert.ok(layout.width <= 1290 && layout.height <= 860, `schéma trop grand : ${layout.width} x ${layout.height}`);
       const texts = listTexts(recipe);
       for (const { path: edited } of recipe.edits) assert.ok(texts.has(edited), `edits cite un texte absent : ${edited}`);
     });
   }
   for (const annex of annexes) assert.deepEqual(validate(annex, contract.components.schemas.Annex, contract), []);
-  const names = annexes.find(({ id }) => id === 'postes').entries.map(({ id }) => id);
-  assert.deepEqual(names, LANES);
 });
 
 test('signale une recette qui s’écarte des conventions', () => {
   assert.deepEqual(findRecipeIssues(SAMPLE), []);
   const broken = structuredClone(SAMPLE);
   broken.nodes[3].column = 2;
-  broken.nodes[2].ingredients = [];
+  broken.nodes[1].supplies = [{ id: 'glace', quantity: '2' }];
   delete broken.flows[4].label;
   const issues = findRecipeIssues(broken).join('\n');
   assert.match(issues, /case déjà prise/);
-  assert.match(issues, /« eau » n’est utilisé/);
+  assert.match(issues, /« glace » doit citer un ingrédient, ou donner une quantité/);
+  assert.match(issues, /« eau » doit être utilisé par une seule étape/);
   assert.match(issues, /réponses nommées/);
 });
 
 test('garde le texte d’origine des textes modifiés', () => {
   const once = setText(SAMPLE, 'nodes.verser.label', 'Servir');
   const twice = setText(once, 'nodes.verser.label', 'Remplir');
-  assert.equal(SAMPLE.nodes[2].label, 'Verser');
+  assert.equal(SAMPLE.nodes[1].label, 'Verser');
   assert.deepEqual(twice.edits, [{ path: 'nodes.verser.label', original: 'Verser' }]);
   assert.deepEqual(setText(twice, 'nodes.verser.label', 'Verser').edits, []);
   assert.throws(() => setText(SAMPLE, 'nodes.absent.label', 'x'), /introuvable/);
@@ -80,7 +81,7 @@ test('garde le texte d’origine des textes modifiés', () => {
 test('compare deux versions et distingue les textes de l’utilisateur', () => {
   const before = setText(SAMPLE, 'nodes.verser.label', 'Servir');
   const after = structuredClone(before);
-  after.nodes[2].label = 'Remplir';
+  after.nodes[1].label = 'Remplir';
   after.flows.pop();
   after.nodes[2].column = 9;
   assert.deepEqual(compareTexts(before, after), [
@@ -89,22 +90,48 @@ test('compare deux versions et distingue les textes de l’utilisateur', () => {
   ]);
 });
 
-test('coupe les textes, écrit les durées et suit les jonctions', () => {
-  assert.deepEqual(wrap('un deux trois', 7.2 * 8), ['un deux', 'trois']);
-  assert.deepEqual(wrap('Encore un ?', 7.2 * 9), ['Encore', 'un ?']);
+test('affiche chaque ingrédient avec sa quantité, en bon français', () => {
+  const line = (ingredient) => {
+    const recipe = { ingredients: [{ id: 'x', ...ingredient }] };
+    return plain(supplyLines(recipe, { id: 'n', supplies: [{ id: 'x', ingredient: 'x' }] }))[0];
+  };
+  assert.equal(line({ quantity: '150 g', measure: 'environ 15 c. à soupe', name: 'farine' }), '150 g de farine (≈ 15 c. à soupe)');
+  assert.equal(line({ quantity: '1 c. à soupe', name: 'huile' }), '1 c. à soupe d’huile');
+  assert.equal(line({ quantity: '200 g', name: 'haricots' }), '200 g de haricots');
+  assert.equal(line({ quantity: '4', name: 'œufs' }), '4 œufs');
+  assert.equal(line({ quantity: '2 petites (250 g)', name: 'pommes' }), '2 petites pommes (250 g)');
+  assert.equal(line({ quantity: 'selon l’envie', name: 'garniture' }), 'garniture : selon l’envie');
+});
+
+test('le schéma s’adapte à la longueur des libellés', () => {
+  const long = 'Verser très lentement toute l’eau dans le plus grand verre';
+  const before = layoutRecipe(SAMPLE);
+  const after = layoutRecipe(setText(SAMPLE, 'nodes.verser.label', long));
+  const box = after.shapes.get('verser');
+  const { title } = after.texts.get('verser');
+  assert.ok(box.height > before.shapes.get('verser').height);
+  assert.equal(plain(title.map(({ segments }) => segments)).join(' ').replaceAll('\u00a0', ' '), long);
+  for (const { width } of title) assert.ok(width <= box.width - 38, 'le texte dépasse de sa boîte');
+  assert.equal(after.crossings, 0);
+});
+
+test('coupe les textes, écrit les durées et suit les parallélismes', () => {
+  const lines = (text, width) => plain(wrap([{ text, path: 'x' }], width, 12).map(({ segments }) => segments));
+  assert.deepEqual(lines('un deux trois', measureText('un deux ', 12)), ['un deux', 'trois']);
+  assert.deepEqual(lines('Encore un ?', measureText('Encore un', 12)), ['Encore', 'un\u00a0?']);
   assert.deepEqual([5, 60, 90, 125].map(formatMinutes), ['5 min', '1 h', '1 h 30', '2 h 05']);
-  assert.deepEqual(nextSteps(SAMPLE, 'boucle').map(({ id }) => id), ['verser']);
+  assert.deepEqual(nextSteps(recipes.find(({ id }) => id === 'crepes-sucrees'), 'ouvrir-preparation').map(({ id }) => id), ['melanger', 'fondre']);
 });
 
 test('l’export standard ne contient que la norme BPMN, l’export Camunda ajoute le reste', () => {
-  const names = laneNames(annexes);
-  const standard = exportBpmn(SAMPLE, names, 'standard');
+  const standard = exportBpmn(SAMPLE, 'standard');
   assert.match(standard, /name="Essai &lt;1&gt; &amp; &quot;2&quot;"/);
-  assert.match(standard, /<bpmn:manualTask id="Node_verser" name="1. Verser">/);
-  assert.match(standard, />PT90M</);
+  assert.match(standard, /<bpmn:manualTask id="Node_verser" name="1. Verser&#10;sans déborder">/);
+  assert.match(standard, /<bpmn:text>1 l d’eau<\/bpmn:text>/);
+  assert.doesNotMatch(standard, /bpmn:(lane|participant|collaboration)/);
   assert.doesNotMatch(standard, /camunda|zeebe|bioc|color|modeler/);
 
-  const camunda = exportBpmn(SAMPLE, names, 'camunda');
+  const camunda = exportBpmn(SAMPLE, 'camunda');
   assert.match(camunda, /isExecutable="true"/);
   assert.match(camunda, /bioc:fill="#[0-9a-f]{6}"/);
   assert.match(camunda, /default="Flow_non"/);
@@ -136,7 +163,7 @@ test('envoie sur GitHub les seules données de l’application', async (t) => {
 
   await writeFile(path.join(folder, 'autre.txt'), 'travail en cours');
   git('add', 'autre.txt');
-  await model.editText('annexes', 'postes', 'entries.work.term', 'Établi');
+  await model.editText('annexes', 'mesures', 'entries.cafe.term', 'Établi');
   assert.equal(model.state.publication.pending, true);
   await model.publish();
   assert.equal(model.state.publication.pending, false);
@@ -144,7 +171,7 @@ test('envoie sur GitHub les seules données de l’application', async (t) => {
   assert.match(git('status', '--porcelain'), /A {2}autre\.txt/);
 
   git('remote', 'set-url', 'origin', path.join(folder, 'absent'));
-  await model.editText('annexes', 'postes', 'entries.work.term', 'Billot');
+  await model.editText('annexes', 'mesures', 'entries.cafe.term', 'Billot');
   await assert.rejects(model.publish(), /restent enregistrés sur cette machine/);
 });
 

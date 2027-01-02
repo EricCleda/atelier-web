@@ -7,12 +7,12 @@
       {
         "id": "schema",
         "term": "Le schéma",
-        "text": "Il se lit de gauche à droite, en suivant les flèches depuis le cercle fin jusqu’au cercle épais."
+        "text": "Il tient sur une page et se lit de gauche à droite, puis ligne après ligne, en suivant les flèches depuis le cercle fin jusqu’au cercle épais."
       },
       {
-        "id": "couloirs",
-        "term": "Les couloirs",
-        "text": "Chaque bande horizontale est un endroit de la cuisine. Une étape se fait à l’endroit de son couloir."
+        "id": "cuisinier",
+        "term": "Le point de vue",
+        "text": "Le schéma est celui du cuisinier, seul acteur de la recette : chaque étape est une action à faire soi-même."
       },
       {
         "id": "numeros",
@@ -20,9 +20,14 @@
         "text": "Une étape porte le même numéro dans le schéma et dans le texte."
       },
       {
+        "id": "quantites",
+        "term": "Les quantités",
+        "text": "Chaque ingrédient est rappelé avec sa quantité sous l’étape qui l’utilise."
+      },
+      {
         "id": "texte",
         "term": "Le texte",
-        "text": "Il suit toujours le même ordre : l’essentiel, les ingrédients, le matériel, les étapes, puis les conseils."
+        "text": "Il suit toujours le même ordre : l’essentiel, les ingrédients, le matériel, les étapes, puis ce qu’il faut savoir."
       }
     ],
     "edits": [],
@@ -40,40 +45,52 @@
         "text": "Ce qui déclenche la recette."
       },
       {
-        "id": "etape",
-        "symbol": "task",
-        "term": "Étape",
-        "text": "Une action à faire. La petite main indique qu’elle est manuelle."
+        "id": "preparer",
+        "symbol": "prepare",
+        "term": "Préparer",
+        "text": "Couper, peser, préchauffer, sortir le matériel."
+      },
+      {
+        "id": "melanger",
+        "symbol": "mix",
+        "term": "Mélanger",
+        "text": "Réunir des ingrédients."
+      },
+      {
+        "id": "cuire",
+        "symbol": "cook",
+        "term": "Cuire",
+        "text": "Tout ce qui se fait sur le feu ou au four."
+      },
+      {
+        "id": "reposer",
+        "symbol": "rest",
+        "term": "Laisser reposer",
+        "text": "Attendre, refroidir ou laisser gonfler."
+      },
+      {
+        "id": "assembler",
+        "symbol": "assemble",
+        "term": "Assembler et servir",
+        "text": "Monter, garnir, découper, servir."
       },
       {
         "id": "ingredients",
         "symbol": "supply",
         "term": "Ingrédients",
-        "text": "Ce qu’il faut avoir sous la main pour l’étape reliée en pointillé."
-      },
-      {
-        "id": "attente",
-        "symbol": "timer",
-        "term": "Attente",
-        "text": "On laisse passer le temps indiqué avant de continuer."
+        "text": "Ce que l’étape utilise, avec la quantité."
       },
       {
         "id": "question",
         "symbol": "decision",
         "term": "Question",
-        "text": "On suit une seule flèche, celle de la bonne réponse."
-      },
-      {
-        "id": "jonction",
-        "symbol": "merge",
-        "term": "Jonction",
-        "text": "Des chemins différents se rejoignent, par exemple pour recommencer une étape. On continue dès qu’on arrive."
+        "text": "Suivre la flèche qui correspond à la réponse."
       },
       {
         "id": "parallele",
         "symbol": "parallel",
         "term": "En parallèle",
-        "text": "À l’ouverture, on mène tous les chemins de front. À la fermeture, on attend que tous soient terminés."
+        "text": "Branches à mener en parallèle, ou l’une après l’autre. Au second losange, tout doit être prêt."
       },
       {
         "id": "fin",
@@ -87,30 +104,6 @@
   },
   {
     "order": 3,
-    "title": "Couloirs de la cuisine",
-    "intro": "Ces trois couloirs sont communs à toutes les recettes. Un couloir inutile n’est pas dessiné.",
-    "entries": [
-      {
-        "id": "work",
-        "term": "Plan de travail",
-        "text": "Peser, couper, mélanger, laisser reposer."
-      },
-      {
-        "id": "heat",
-        "term": "Feu et four",
-        "text": "Tout ce qui se fait sur une plaque ou au four."
-      },
-      {
-        "id": "table",
-        "term": "Table",
-        "text": "Dresser, garnir et servir."
-      }
-    ],
-    "edits": [],
-    "id": "postes"
-  },
-  {
-    "order": 4,
     "title": "Mesures courantes",
     "intro": "Équivalences approximatives, pour cuisiner sans balance.",
     "entries": [
@@ -139,7 +132,7 @@
     "id": "mesures"
   },
   {
-    "order": 5,
+    "order": 4,
     "title": "Températures du four",
     "intro": "Repères pour une chaleur traditionnelle. En chaleur tournante, baissez d’environ 20 °C.",
     "entries": [
@@ -163,7 +156,7 @@
     "id": "temperatures"
   },
   {
-    "order": 6,
+    "order": 5,
     "title": "Gestes de base",
     "intro": "Les mots de cuisine employés dans les recettes.",
     "entries": [

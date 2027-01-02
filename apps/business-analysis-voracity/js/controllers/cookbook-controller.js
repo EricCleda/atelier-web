@@ -1,6 +1,6 @@
 import { HashRouter } from '../../../../shared/controllers/hash-router/hash-router.js';
 import { downloadText } from '../../../../shared/services/download/download.js';
-import { findRecipeIssues, LANES_ANNEX, laneNames } from '../models/recipe.js';
+import { findRecipeIssues } from '../models/recipe.js';
 import { findEdit, getText } from '../models/texts.js';
 import { exportBpmn } from '../services/bpmn-export.js';
 import { renderAnnexes } from '../views/annexes-view.js';
@@ -9,6 +9,8 @@ import { renderInvalidRecipe, renderMissingRecipe } from '../views/recipe-issue-
 import { renderRecipeList } from '../views/recipe-list-view.js';
 import { focusText, renderPrint, renderRecipe } from '../views/recipe-view.js';
 import { openTextDialog } from '../views/text-dialog.js';
+
+const LEGEND_ANNEX = 'legende';
 
 /** Relie les adresses et les actions au modèle et aux vues. */
 export class CookbookController {
@@ -67,12 +69,11 @@ export class CookbookController {
     const issues = findRecipeIssues(recipe);
     if (issues.length > 0) return renderInvalidRecipe(this.screen, recipe, issues);
 
-    const { annexes } = this.model.state;
-    const names = laneNames(annexes);
-    const download = (variant, suffix) => downloadText(`${recipe.id}${suffix}.bpmn`, exportBpmn(recipe, names, variant), 'application/xml');
+    const legend = this.model.state.annexes.find((annex) => annex.id === LEGEND_ANNEX);
+    const download = (variant, suffix) => downloadText(`${recipe.id}${suffix}.bpmn`, exportBpmn(recipe, variant), 'application/xml');
     renderRecipe(this.screen, {
       recipe,
-      laneNames: names,
+      legend,
       editing: this.#editing(),
       actions: {
         print: () => window.print(),
@@ -82,7 +83,7 @@ export class CookbookController {
       },
     });
     // Toujours prête, pour que la commande Imprimer du navigateur donne le même résultat.
-    renderPrint(this.print, { recipe, laneNames: names, annexes });
+    renderPrint(this.print, { recipe, legend });
     this.page.title = recipe.title; // le navigateur en fait le nom du PDF
   }
 
@@ -100,7 +101,7 @@ export class CookbookController {
     openTextDialog({
       value: getText(item, path),
       original: findEdit(item, path)?.original,
-      note: id === LANES_ANNEX && path.endsWith('.term') ? 'Ce nom de couloir est commun à toutes les recettes.' : undefined,
+      note: path.startsWith('ingredients.') ? 'Ce texte sert au schéma et au tableau des ingrédients.' : undefined,
       onSave: async (value) => {
         await this.model.editText(collection, id, path, value);
         this.#show();

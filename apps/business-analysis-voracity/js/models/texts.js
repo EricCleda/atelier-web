@@ -9,7 +9,7 @@
  */
 
 /** Propriétés structurelles : elles ne sont jamais modifiables comme un texte. */
-const STRUCTURE = new Set(['id', 'edits', 'type', 'lane', 'column', 'row', 'from', 'to', 'symbol', 'order', 'difficulty']);
+const STRUCTURE = new Set(['id', 'edits', 'type', 'lane', 'activity', 'line', 'row', 'column', 'from', 'to', 'ingredient', 'group', 'symbol', 'order', 'difficulty']);
 
 /** @returns {string|number|undefined} */
 export function getText(item, path) {
@@ -42,7 +42,7 @@ export function listTexts(item) {
   const texts = new Map();
   const visit = (value, path) => {
     if (Array.isArray(value)) {
-      // Une liste d'identifiants (ingrédients d'une étape) n'est pas du texte.
+      // Comparée, une ancienne version peut contenir de simples listes d'identifiants.
       for (const entry of value) if (entry?.id) visit(entry, [...path, entry.id]);
     } else if (value && typeof value === 'object') {
       for (const [key, entry] of Object.entries(value)) if (!STRUCTURE.has(key)) visit(entry, [...path, key]);

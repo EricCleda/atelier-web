@@ -35,6 +35,7 @@
         "text": "Une spatule"
       }
     ],
+    "groups": [],
     "ingredients": [
       {
         "id": "farine",
@@ -81,142 +82,203 @@
       {
         "id": "debut",
         "type": "start",
-        "lane": "work",
+        "line": 0,
+        "row": 0,
         "column": 0,
         "label": "Folle envie de crêpes"
       },
       {
         "id": "ouvrir-preparation",
         "type": "parallel",
-        "lane": "work",
+        "line": 0,
+        "row": 0,
         "column": 1
       },
       {
         "id": "melanger",
         "type": "task",
-        "lane": "work",
+        "line": 0,
+        "row": 0,
         "column": 2,
+        "activity": "mix",
         "label": "Mélanger les ingrédients secs",
         "details": "Versez la farine, le sucre et le sel dans le saladier. Mélangez, puis creusez un puits au centre.",
-        "ingredients": [
-          "farine",
-          "sucre",
-          "sel"
+        "supplies": [
+          {
+            "id": "farine",
+            "ingredient": "farine"
+          },
+          {
+            "id": "sucre",
+            "ingredient": "sucre"
+          },
+          {
+            "id": "sel",
+            "ingredient": "sel"
+          }
         ]
       },
       {
         "id": "fondre",
         "type": "task",
-        "lane": "heat",
+        "line": 0,
+        "row": 1,
         "column": 2,
+        "activity": "cook",
         "label": "Faire fondre le beurre",
+        "note": "à feu doux",
         "details": "Faites fondre le beurre à feu doux dans la casserole, sans le laisser colorer. Retirez-le du feu et laissez-le tiédir.",
-        "ingredients": [
-          "beurre"
+        "supplies": [
+          {
+            "id": "beurre",
+            "ingredient": "beurre"
+          }
         ]
       },
       {
         "id": "oeufs",
         "type": "task",
-        "lane": "work",
+        "line": 0,
+        "row": 0,
         "column": 3,
+        "activity": "mix",
         "label": "Incorporer les œufs",
         "details": "Cassez les œufs dans le puits. Fouettez en partant du centre et en ramenant la farine peu à peu, jusqu’à obtenir une pâte épaisse et lisse.",
-        "ingredients": [
-          "oeufs"
+        "supplies": [
+          {
+            "id": "oeufs",
+            "ingredient": "oeufs"
+          }
         ]
       },
       {
         "id": "lait",
         "type": "task",
-        "lane": "work",
+        "line": 0,
+        "row": 0,
         "column": 4,
+        "activity": "mix",
         "label": "Verser le lait en fouettant",
         "details": "Ajoutez le lait en plusieurs fois, sans cesser de fouetter. La pâte doit être fluide et sans grumeaux.",
-        "ingredients": [
-          "lait"
+        "supplies": [
+          {
+            "id": "lait",
+            "ingredient": "lait"
+          }
         ]
       },
       {
         "id": "fermer-preparation",
         "type": "parallel",
-        "lane": "work",
+        "line": 0,
+        "row": 0,
         "column": 5
       },
       {
         "id": "beurre",
         "type": "task",
-        "lane": "work",
+        "line": 0,
+        "row": 0,
         "column": 6,
+        "activity": "mix",
         "label": "Ajouter le beurre fondu",
-        "details": "Versez le beurre tiède dans la pâte et mélangez une dernière fois."
+        "details": "Versez le beurre tiède dans la pâte et mélangez une dernière fois.",
+        "supplies": [
+          {
+            "id": "beurre-fondu",
+            "quantity": "Tout",
+            "name": "le beurre fondu"
+          }
+        ]
       },
       {
         "id": "reposer",
-        "type": "timer",
-        "lane": "work",
-        "column": 7,
+        "type": "task",
+        "line": 1,
+        "row": 0,
+        "column": 0,
+        "activity": "rest",
         "label": "Laisser reposer la pâte",
-        "minutes": 30,
+        "note": "30 min",
         "details": "Couvrez le saladier et laissez-le à température ambiante. Le repos rend les crêpes plus souples."
       },
       {
         "id": "chauffer",
         "type": "task",
-        "lane": "heat",
-        "column": 8,
+        "line": 1,
+        "row": 0,
+        "column": 1,
+        "activity": "cook",
         "label": "Chauffer et huiler la poêle",
+        "note": "à feu moyen à vif",
         "details": "Faites chauffer la poêle à feu moyen à vif, puis graissez-la légèrement avec un papier absorbant imbibé d’huile.",
-        "ingredients": [
-          "huile"
+        "supplies": [
+          {
+            "id": "huile",
+            "ingredient": "huile"
+          }
         ]
-      },
-      {
-        "id": "nouvelle-crepe",
-        "type": "merge",
-        "lane": "heat",
-        "column": 9
       },
       {
         "id": "premiere-face",
         "type": "task",
-        "lane": "heat",
-        "column": 10,
+        "line": 1,
+        "row": 0,
+        "column": 2,
+        "activity": "cook",
         "label": "Cuire la première face",
-        "details": "Versez une petite louche de pâte et inclinez la poêle pour la répartir. Laissez cuire 1 à 2 minutes, jusqu’à ce que les bords se décollent."
+        "note": "1 à 2 min",
+        "details": "Versez une petite louche de pâte et inclinez la poêle pour la répartir. Laissez cuire 1 à 2 minutes, jusqu’à ce que les bords se décollent.",
+        "supplies": [
+          {
+            "id": "pate",
+            "quantity": "1 petite louche",
+            "name": "de pâte"
+          }
+        ]
       },
       {
         "id": "seconde-face",
         "type": "task",
-        "lane": "heat",
-        "column": 11,
+        "line": 1,
+        "row": 0,
+        "column": 3,
+        "activity": "cook",
         "label": "Retourner et finir la cuisson",
+        "note": "1 min",
         "details": "Retournez la crêpe avec la spatule, laissez-la cuire 1 minute, puis déposez-la sur une assiette."
       },
       {
         "id": "reste-pate",
         "type": "decision",
-        "lane": "heat",
-        "column": 12,
+        "line": 1,
+        "row": 0,
+        "column": 4,
         "label": "Reste-t-il de la pâte ?",
         "details": "Graissez de nouveau la poêle si la pâte commence à accrocher."
       },
       {
         "id": "servir",
         "type": "task",
-        "lane": "table",
-        "column": 13,
+        "line": 1,
+        "row": 0,
+        "column": 5,
+        "activity": "assemble",
         "label": "Garnir et servir",
         "details": "Servez les crêpes chaudes avec du sucre, de la confiture ou du chocolat.",
-        "ingredients": [
-          "garniture"
+        "supplies": [
+          {
+            "id": "garniture",
+            "ingredient": "garniture"
+          }
         ]
       },
       {
         "id": "fin",
         "type": "end",
-        "lane": "table",
-        "column": 14,
+        "line": 1,
+        "row": 0,
+        "column": 6,
         "label": "Crêpes servies"
       }
     ],
@@ -274,11 +336,6 @@
       {
         "id": "chauffer-nouvelle-crepe",
         "from": "chauffer",
-        "to": "nouvelle-crepe"
-      },
-      {
-        "id": "nouvelle-crepe-premiere-face",
-        "from": "nouvelle-crepe",
         "to": "premiere-face"
       },
       {
@@ -294,7 +351,7 @@
       {
         "id": "reste-pate-nouvelle-crepe",
         "from": "reste-pate",
-        "to": "nouvelle-crepe",
+        "to": "premiere-face",
         "label": "Oui"
       },
       {

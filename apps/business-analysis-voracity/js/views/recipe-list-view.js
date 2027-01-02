@@ -15,18 +15,26 @@ export function renderRecipeList(screen, { search }) {
   refresh('');
 }
 
+/** La difficulté et les durées ne figurent que si la recette d'origine les donne. */
+function describeFacts({ servings, difficulty, times }) {
+  const facts = [servings];
+  if (difficulty) facts.push(`Difficulté ${difficulty}`);
+  if (times) facts.push(`${formatMinutes(times.preparation + times.cooking + times.rest)} au total`);
+  return `${facts.join('. ')}.`;
+}
+
 function recipeList(recipes) {
   if (recipes.length === 0) return el('p', {}, 'Aucune recette ne correspond.');
   return el(
     'ul',
     { class: 'recipe-list' },
-    recipes.map(({ id, title, summary, servings, difficulty, times }) =>
+    recipes.map(({ id, title, summary, ...facts }) =>
       el(
         'li',
         {},
         el('h2', {}, el('a', { href: `#/recette/${encodeURIComponent(id)}` }, title)),
         el('p', {}, summary),
-        el('p', { class: 'muted' }, `${servings}. Difficulté ${difficulty}. ${formatMinutes(times.preparation + times.cooking + times.rest)} au total.`),
+        el('p', { class: 'muted' }, describeFacts(facts)),
       ),
     ),
   );
