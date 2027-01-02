@@ -2,6 +2,9 @@ node_modules/
 .DS_Store
 # Généré par « npm run registry » : ne pas versionner, pour éviter les conflits de fusion.
 registry.json
-# Données enregistrées par les applications : propres à chaque machine.
+# Données enregistrées par les applications : propres à chaque machine, sauf celles des recettes.
 data/*
 !data/README.md
+!data/business-analysis-voracity/
+*.json.bak
+*.json.tmp

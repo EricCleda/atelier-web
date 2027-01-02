@@ -1,7 +1,5 @@
-import { el } from '../../../../shared/views/dom/dom.js';
+import { el, svg } from '../../../../shared/views/dom/dom.js';
 import { TYPE_LABELS, unitLink } from './unit-link.js';
-
-const SVG = 'http://www.w3.org/2000/svg';
 
 /**
  * Carte à trois colonnes : ce qui utilise l'unité, l'unité, ce qu'elle utilise.
@@ -37,19 +35,14 @@ function column(title, units, emptyText) {
 
 /** Courbes entre la colonne centrale et une colonne de « units.length » lignes, centrée. */
 function curves(units, rows, direction) {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', `0 0 100 ${rows}`);
-  svg.setAttribute('preserveAspectRatio', 'none');
-  svg.setAttribute('class', 'map__curves');
-  svg.setAttribute('aria-hidden', 'true');
   const middle = rows / 2;
-  units.forEach((unit, index) => {
-    const y = (rows - units.length) / 2 + index + 0.5;
-    const [start, end] = direction === 'in' ? [y, middle] : [middle, y];
-    const path = document.createElementNS(SVG, 'path');
-    path.setAttribute('d', `M0 ${start} C50 ${start} 50 ${end} 100 ${end}`);
-    path.setAttribute('class', `curve curve--${unit.type}`);
-    svg.append(path);
-  });
-  return svg;
+  return svg(
+    'svg',
+    { viewBox: `0 0 100 ${rows}`, preserveAspectRatio: 'none', class: 'map__curves', 'aria-hidden': 'true' },
+    units.map((unit, index) => {
+      const y = (rows - units.length) / 2 + index + 0.5;
+      const [start, end] = direction === 'in' ? [y, middle] : [middle, y];
+      return svg('path', { d: `M0 ${start} C50 ${start} 50 ${end} 100 ${end}`, class: `curve curve--${unit.type}` });
+    }),
+  );
 }

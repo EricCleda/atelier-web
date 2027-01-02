@@ -18,6 +18,10 @@ Ce dépôt est développé à deux, par Cléda et Claude. Un humain doit toujour
 - Commenter le pourquoi, pas le quoi. JSDoc sur ce qui est exporté.
 - Ne pas mêler une réorganisation à un ajout dans le même commit.
 
+## Recettes (Business Analysis Voracity)
+
+Avant d'ajouter ou de modifier une recette ou une annexe, lire et suivre `docs/recettes-bpmn.md`. Conserver les libellés que Cléda a modifiés ; pour tout libellé changé, donner l'ancienne et la nouvelle version.
+
 ## Avant de terminer
 
 1. `npm test` et `npm run check` réussissent.

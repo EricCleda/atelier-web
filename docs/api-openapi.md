@@ -114,6 +114,10 @@ L'administration sauvegarde et restaure les données de chaque application : voi
 
 Dans le contrat de l'administration, `"x-service": "datasets"` indique que ces chemins sont traités par `tools/lib/datasets.js` et non enregistrés comme une collection.
 
+## Envoyer les données sur GitHub
+
+Par défaut, Git ignore les données. Pour qu'une application puisse envoyer les siennes : ajoutez `!data/<app>/` dans `.gitignore`, et un chemin `/publication` avec `"x-service": "publication"` dans son contrat (voir celui de `business-analysis-voracity`). `get` dit si des données restent à envoyer ; `post` crée un commit de ce seul dossier et l'envoie sur la branche courante (`tools/lib/publication.js`).
+
 ## Limites
 
 - **Une seule machine.** Le serveur n'écoute que sur `127.0.0.1` et n'a pas de mots de passe : il n'est pas fait pour être ouvert au réseau.

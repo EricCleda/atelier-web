@@ -1,0 +1,187 @@
+[
+  {
+    "order": 1,
+    "title": "Comment lire une recette",
+    "intro": "Toutes les recettes sont présentées de la même manière.",
+    "entries": [
+      {
+        "id": "schema",
+        "term": "Le schéma",
+        "text": "Il tient sur une page et se lit de gauche à droite, puis ligne après ligne, en suivant les flèches depuis le cercle fin jusqu’au cercle épais."
+      },
+      {
+        "id": "cuisinier",
+        "term": "Le point de vue",
+        "text": "Le schéma est celui du cuisinier, seul acteur de la recette : chaque étape est une action à faire soi-même."
+      },
+      {
+        "id": "numeros",
+        "term": "Les numéros",
+        "text": "Une étape porte le même numéro dans le schéma et dans le texte."
+      },
+      {
+        "id": "quantites",
+        "term": "Les quantités",
+        "text": "Chaque ingrédient est rappelé avec sa quantité sous l’étape qui l’utilise."
+      },
+      {
+        "id": "texte",
+        "term": "Le texte",
+        "text": "Il suit toujours le même ordre : l’essentiel, les ingrédients, le matériel, les étapes, puis ce qu’il faut savoir."
+      }
+    ],
+    "edits": [],
+    "id": "mode-emploi"
+  },
+  {
+    "order": 2,
+    "title": "Légende des symboles",
+    "intro": "Les symboles sont ceux de la norme BPMN 2.0, réduits à ceux qui servent en cuisine.",
+    "entries": [
+      {
+        "id": "debut",
+        "symbol": "start",
+        "term": "Début",
+        "text": "Ce qui déclenche la recette."
+      },
+      {
+        "id": "preparer",
+        "symbol": "prepare",
+        "term": "Préparer",
+        "text": "Couper, peser, préchauffer, sortir le matériel."
+      },
+      {
+        "id": "melanger",
+        "symbol": "mix",
+        "term": "Mélanger",
+        "text": "Réunir des ingrédients."
+      },
+      {
+        "id": "cuire",
+        "symbol": "cook",
+        "term": "Cuire",
+        "text": "Tout ce qui se fait sur le feu ou au four."
+      },
+      {
+        "id": "reposer",
+        "symbol": "rest",
+        "term": "Laisser reposer",
+        "text": "Attendre, refroidir ou laisser gonfler."
+      },
+      {
+        "id": "assembler",
+        "symbol": "assemble",
+        "term": "Assembler et servir",
+        "text": "Monter, garnir, découper, servir."
+      },
+      {
+        "id": "ingredients",
+        "symbol": "supply",
+        "term": "Ingrédients",
+        "text": "Ce que l’étape utilise, avec la quantité."
+      },
+      {
+        "id": "question",
+        "symbol": "decision",
+        "term": "Question",
+        "text": "Suivre la flèche qui correspond à la réponse."
+      },
+      {
+        "id": "parallele",
+        "symbol": "parallel",
+        "term": "En parallèle",
+        "text": "Branches à mener en parallèle, ou l’une après l’autre. Au second losange, tout doit être prêt."
+      },
+      {
+        "id": "fin",
+        "symbol": "end",
+        "term": "Fin",
+        "text": "Le résultat attendu."
+      }
+    ],
+    "edits": [],
+    "id": "legende"
+  },
+  {
+    "order": 3,
+    "title": "Mesures courantes",
+    "intro": "Équivalences approximatives, pour cuisiner sans balance.",
+    "entries": [
+      {
+        "id": "cafe",
+        "term": "1 cuillère à café",
+        "text": "Environ 5 ml."
+      },
+      {
+        "id": "soupe",
+        "term": "1 cuillère à soupe",
+        "text": "Environ 15 ml, soit 3 cuillères à café."
+      },
+      {
+        "id": "pincee",
+        "term": "1 pincée",
+        "text": "Ce qui tient entre le pouce et l’index."
+      },
+      {
+        "id": "centilitre",
+        "term": "10 cl",
+        "text": "100 ml, soit 100 g d’eau."
+      }
+    ],
+    "edits": [],
+    "id": "mesures"
+  },
+  {
+    "order": 4,
+    "title": "Températures du four",
+    "intro": "Repères pour une chaleur traditionnelle. En chaleur tournante, baissez d’environ 20 °C.",
+    "entries": [
+      {
+        "id": "doux",
+        "term": "Four doux",
+        "text": "120 à 150 °C, thermostat 4 à 5."
+      },
+      {
+        "id": "moyen",
+        "term": "Four moyen",
+        "text": "160 à 190 °C, thermostat 5 à 6."
+      },
+      {
+        "id": "chaud",
+        "term": "Four chaud",
+        "text": "200 à 230 °C, thermostat 7 à 8."
+      }
+    ],
+    "edits": [],
+    "id": "temperatures"
+  },
+  {
+    "order": 5,
+    "title": "Gestes de base",
+    "intro": "Les mots de cuisine employés dans les recettes.",
+    "entries": [
+      {
+        "id": "fouetter",
+        "term": "Fouetter",
+        "text": "Mélanger vivement au fouet pour lisser ou aérer."
+      },
+      {
+        "id": "graisser",
+        "term": "Graisser",
+        "text": "Étaler une fine couche de matière grasse pour éviter que l’aliment n’accroche."
+      },
+      {
+        "id": "incorporer",
+        "term": "Incorporer",
+        "text": "Ajouter un ingrédient peu à peu en mélangeant."
+      },
+      {
+        "id": "puits",
+        "term": "Creuser un puits",
+        "text": "Former un creux au centre de la farine pour y verser les liquides."
+      }
+    ],
+    "edits": [],
+    "id": "gestes"
+  }
+]

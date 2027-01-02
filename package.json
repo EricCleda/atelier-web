@@ -10,6 +10,7 @@
     "registry": "node tools/build-registry.js",
     "check": "node tools/build-registry.js --check",
     "new": "node tools/new.js",
+    "textes": "node tools/compare-texts.js",
     "test": "node --test"
   }
 }

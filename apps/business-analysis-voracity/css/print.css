@@ -1,0 +1,108 @@
+/* Le PDF est l'impression de #print : le schéma sur une page en paysage, puis le texte. */
+#print {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@page diagram {
+  size: A4 landscape;
+  margin: 8mm;
+}
+
+@media print {
+  app-header,
+  #publication,
+  #screen,
+  dialog {
+    display: none;
+  }
+
+  body {
+    background: none;
+    font-size: 9pt;
+  }
+
+  #print {
+    display: block;
+    print-color-adjust: exact;
+  }
+
+  /* Hauteur fixe : le schéma prend la place que lui laissent le titre et la légende. */
+  .sheet--diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 3mm;
+    height: 193mm;
+    page: diagram;
+    break-after: page;
+    font-size: 8.5pt;
+    line-height: 1.35;
+  }
+
+  .sheet--diagram h1,
+  .sheet--diagram h2,
+  .sheet--diagram p,
+  .sheet--diagram ul {
+    margin: 0;
+  }
+
+  .sheet--diagram h1 {
+    font-size: 17pt;
+  }
+
+  .sheet--diagram h2 {
+    margin-bottom: 1mm;
+    font-size: 10pt;
+  }
+
+  .sheet--diagram > .diagram {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .sheet__footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8mm;
+  }
+
+  .sheet__footer .tips {
+    padding-left: 4mm;
+  }
+
+  .sheet__footer .key ul {
+    gap: 1mm 4mm;
+    margin-bottom: 1mm;
+  }
+
+  .steps {
+    max-width: none;
+  }
+
+  .step {
+    margin-bottom: var(--space-2);
+  }
+
+  .recipe section {
+    margin-top: var(--space-4);
+  }
+
+  .step p,
+  .step ul {
+    margin-block: var(--space-1);
+  }
+
+  .step,
+  .ingredients {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}
