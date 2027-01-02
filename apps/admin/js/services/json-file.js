@@ -1,10 +1,8 @@
+import { downloadText } from '../../../../shared/services/download/download.js';
+
 /** Propose un fichier JSON au téléchargement. */
 export function downloadJson(filename, data) {
-  const url = URL.createObjectURL(new Blob([`${JSON.stringify(data, null, 2)}\n`], { type: 'application/json' }));
-  const link = Object.assign(document.createElement('a'), { href: url, download: filename });
-  link.click();
-  // Certains navigateurs lisent l'adresse juste après le clic : la libérer tout de suite annulerait le téléchargement.
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  downloadText(filename, `${JSON.stringify(data, null, 2)}\n`, 'application/json');
 }
 
 /** @param {File} file @returns {Promise<any>} */

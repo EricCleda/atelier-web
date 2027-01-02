@@ -8,8 +8,19 @@
  * @param {...(Node|string|number|null|false|undefined|Array)} children
  * @returns {HTMLElement}
  */
-export function el(tag, { on = {}, ...attributes } = {}, ...children) {
-  const element = document.createElement(tag);
+export function el(tag, attributes, ...children) {
+  return fill(document.createElement(tag), attributes, children);
+}
+
+/**
+ * Crée un élément SVG. Mêmes paramètres que el().
+ * @returns {SVGElement}
+ */
+export function svg(tag, attributes, ...children) {
+  return fill(document.createElementNS('http://www.w3.org/2000/svg', tag), attributes, children);
+}
+
+function fill(element, { on = {}, ...attributes } = {}, children) {
   for (const [name, value] of Object.entries(attributes)) {
     if (value === false || value == null) continue;
     element.setAttribute(name, value === true ? '' : value);

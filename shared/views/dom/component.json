@@ -1,5 +1,5 @@
 {
   "name": "Création d’éléments",
-  "description": "Crée des éléments HTML sans innerHTML, donc sans risque d’injection.",
-  "version": "1.0.0"
+  "description": "Crée des éléments HTML et SVG sans innerHTML, donc sans risque d’injection.",
+  "version": "1.1.0"
 }
