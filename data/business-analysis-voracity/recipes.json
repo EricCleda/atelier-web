@@ -387,5 +387,636 @@
       }
     ],
     "id": "crepes-sucrees"
+  },
+  {
+    "title": "Cake sarrasin-amande, pommes et banane caramélisées",
+    "summary": "Un cake au sarrasin et à l’amande, garni de pommes et de banane caramélisées.",
+    "servings": "Moule de 26 cm, 8 parts",
+    "equipment": [
+      {
+        "id": "moule",
+        "text": "Un moule de 26 cm"
+      },
+      {
+        "id": "papier",
+        "text": "Du papier cuisson"
+      },
+      {
+        "id": "poele",
+        "text": "Une poêle"
+      },
+      {
+        "id": "bol",
+        "text": "Un bol pour les poudres"
+      },
+      {
+        "id": "saladier",
+        "text": "Un saladier"
+      },
+      {
+        "id": "fouet",
+        "text": "Un fouet"
+      },
+      {
+        "id": "assiette",
+        "text": "Une assiette pour refroidir les fruits"
+      }
+    ],
+    "groups": [
+      {
+        "id": "pate",
+        "title": "Pâte"
+      },
+      {
+        "id": "fruits",
+        "title": "Fruits caramélisés"
+      }
+    ],
+    "ingredients": [
+      {
+        "id": "farine",
+        "group": "pate",
+        "quantity": "150 g",
+        "measure": "environ 15 c. à soupe",
+        "name": "farine de sarrasin"
+      },
+      {
+        "id": "amande",
+        "group": "pate",
+        "quantity": "100 g",
+        "measure": "environ 16 c. à soupe",
+        "name": "poudre d’amande"
+      },
+      {
+        "id": "sucre-pate",
+        "group": "pate",
+        "quantity": "50 g",
+        "measure": "environ 4 c. à soupe",
+        "name": "sucre"
+      },
+      {
+        "id": "jaunes",
+        "group": "pate",
+        "quantity": "4",
+        "name": "jaunes d’œufs"
+      },
+      {
+        "id": "banane-pate",
+        "group": "pate",
+        "quantity": "1 (100 g épluchée)",
+        "name": "banane très mûre, écrasée"
+      },
+      {
+        "id": "lait",
+        "group": "pate",
+        "quantity": "10 cl",
+        "measure": "environ 7 c. à soupe",
+        "name": "lait de soja"
+      },
+      {
+        "id": "huile-pate",
+        "group": "pate",
+        "quantity": "6 cl",
+        "measure": "4 c. à soupe",
+        "name": "huile de tournesol"
+      },
+      {
+        "id": "levure",
+        "group": "pate",
+        "quantity": "11 g",
+        "measure": "environ 3 c. à café",
+        "name": "levure chimique sans gluten"
+      },
+      {
+        "id": "sel",
+        "group": "pate",
+        "quantity": "1 pincée",
+        "name": "sel"
+      },
+      {
+        "id": "pommes",
+        "group": "fruits",
+        "quantity": "2 petites (250 g)",
+        "name": "pommes fermes (Jonagold, Boskoop)"
+      },
+      {
+        "id": "banane-fruits",
+        "group": "fruits",
+        "quantity": "1",
+        "name": "banane encore ferme"
+      },
+      {
+        "id": "sucre-fruits",
+        "group": "fruits",
+        "quantity": "20 g",
+        "measure": "1,5 c. à soupe",
+        "name": "sucre"
+      },
+      {
+        "id": "huile-fruits",
+        "group": "fruits",
+        "quantity": "1 c. à soupe",
+        "name": "huile de tournesol"
+      },
+      {
+        "id": "cannelle",
+        "group": "fruits",
+        "quantity": "½ c. à café",
+        "name": "cannelle (facultatif)"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "debut",
+        "type": "start",
+        "line": 0,
+        "row": 1,
+        "column": 0,
+        "label": "Envie de cake"
+      },
+      {
+        "id": "ouvrir-preparation",
+        "type": "parallel",
+        "line": 0,
+        "row": 1,
+        "column": 1
+      },
+      {
+        "id": "couper-pommes",
+        "type": "task",
+        "line": 0,
+        "row": 0,
+        "column": 2,
+        "activity": "prepare",
+        "label": "Couper les pommes",
+        "note": "en dés de 1 cm",
+        "details": "Coupez les pommes en dés de 1 cm.",
+        "supplies": [
+          {
+            "id": "pommes",
+            "ingredient": "pommes"
+          }
+        ]
+      },
+      {
+        "id": "dorer",
+        "type": "task",
+        "line": 0,
+        "row": 0,
+        "column": 3,
+        "activity": "cook",
+        "label": "Dorer les pommes",
+        "note": "6 à 8 min, feu moyen-vif",
+        "details": "Faites dorer les pommes 6 à 8 minutes à feu moyen-vif dans l’huile.",
+        "supplies": [
+          {
+            "id": "huile-fruits",
+            "ingredient": "huile-fruits"
+          }
+        ]
+      },
+      {
+        "id": "carameliser",
+        "type": "task",
+        "line": 0,
+        "row": 0,
+        "column": 4,
+        "activity": "cook",
+        "label": "Caraméliser les fruits",
+        "note": "2 à 3 min",
+        "details": "Ajoutez le sucre, la cannelle et la banane en rondelles. Laissez caraméliser 2 à 3 minutes.",
+        "supplies": [
+          {
+            "id": "sucre-fruits",
+            "ingredient": "sucre-fruits"
+          },
+          {
+            "id": "cannelle",
+            "ingredient": "cannelle"
+          },
+          {
+            "id": "banane-fruits",
+            "ingredient": "banane-fruits"
+          }
+        ]
+      },
+      {
+        "id": "fruits-prets",
+        "type": "decision",
+        "line": 0,
+        "row": 0,
+        "column": 5,
+        "label": "Dorés et sans jus ?",
+        "details": "Les fruits doivent être bien dorés et sans jus, sinon le centre du cake restera humide."
+      },
+      {
+        "id": "refroidir-fruits",
+        "type": "task",
+        "line": 0,
+        "row": 0,
+        "column": 6,
+        "activity": "rest",
+        "label": "Refroidir les fruits",
+        "note": "sur une assiette",
+        "details": "Laissez refroidir les fruits sur une assiette.",
+        "supplies": [
+          {
+            "id": "fruits-caramelises",
+            "quantity": "Tous",
+            "name": "les fruits caramélisés"
+          }
+        ]
+      },
+      {
+        "id": "melanger-poudres",
+        "type": "task",
+        "line": 0,
+        "row": 1,
+        "column": 2,
+        "activity": "mix",
+        "label": "Mélanger les poudres",
+        "note": "dans un bol à part",
+        "details": "Mélangez la farine, la poudre d’amande, la levure et le sel.",
+        "supplies": [
+          {
+            "id": "farine",
+            "ingredient": "farine"
+          },
+          {
+            "id": "amande",
+            "ingredient": "amande"
+          },
+          {
+            "id": "levure",
+            "ingredient": "levure"
+          },
+          {
+            "id": "sel",
+            "ingredient": "sel"
+          }
+        ]
+      },
+      {
+        "id": "fouetter",
+        "type": "task",
+        "line": 0,
+        "row": 1,
+        "column": 3,
+        "activity": "mix",
+        "label": "Fouetter jaunes et sucre",
+        "note": "4 min",
+        "details": "Fouettez les jaunes et le sucre 4 minutes.",
+        "supplies": [
+          {
+            "id": "jaunes",
+            "ingredient": "jaunes"
+          },
+          {
+            "id": "sucre-pate",
+            "ingredient": "sucre-pate"
+          }
+        ]
+      },
+      {
+        "id": "ajouter-liquides",
+        "type": "task",
+        "line": 0,
+        "row": 1,
+        "column": 4,
+        "activity": "mix",
+        "label": "Ajouter dans l’ordre",
+        "note": "huile en filet, banane, lait",
+        "details": "Ajoutez l’huile en filet, la banane écrasée, puis le lait de soja.",
+        "supplies": [
+          {
+            "id": "huile-pate",
+            "ingredient": "huile-pate"
+          },
+          {
+            "id": "banane-pate",
+            "ingredient": "banane-pate"
+          },
+          {
+            "id": "lait",
+            "ingredient": "lait"
+          }
+        ]
+      },
+      {
+        "id": "incorporer",
+        "type": "task",
+        "line": 0,
+        "row": 1,
+        "column": 6,
+        "activity": "mix",
+        "label": "Incorporer les poudres",
+        "note": "à la préparation",
+        "details": "Incorporez la farine, la poudre d’amande, la levure et le sel, déjà mélangés.",
+        "supplies": [
+          {
+            "id": "poudres",
+            "quantity": "Tout",
+            "name": "le mélange de poudres"
+          }
+        ]
+      },
+      {
+        "id": "preparer-four",
+        "type": "task",
+        "line": 0,
+        "row": 2,
+        "column": 2,
+        "activity": "prepare",
+        "label": "Préparer four et moule",
+        "note": "170 °C, chaleur statique",
+        "details": "Préchauffez le four à 170 °C (chaleur statique) et tapissez le moule de papier cuisson.",
+        "supplies": [
+          {
+            "id": "moule",
+            "quantity": "1",
+            "name": "moule de 26 cm"
+          },
+          {
+            "id": "papier",
+            "quantity": "1 feuille",
+            "name": "de papier cuisson"
+          }
+        ]
+      },
+      {
+        "id": "fermer-preparation",
+        "type": "parallel",
+        "line": 0,
+        "row": 1,
+        "column": 7
+      },
+      {
+        "id": "ajouter-fruits",
+        "type": "task",
+        "line": 1,
+        "row": 0,
+        "column": 0,
+        "activity": "assemble",
+        "label": "Ajouter les fruits",
+        "note": "délicatement",
+        "details": "Ajoutez délicatement les deux tiers des fruits.",
+        "supplies": [
+          {
+            "id": "deux-tiers",
+            "quantity": "⅔",
+            "name": "des fruits refroidis"
+          }
+        ]
+      },
+      {
+        "id": "remplir",
+        "type": "task",
+        "line": 1,
+        "row": 0,
+        "column": 1,
+        "activity": "assemble",
+        "label": "Remplir le moule",
+        "note": "aux ¾ maximum",
+        "details": "Remplissez le moule aux trois quarts maximum, puis répartissez le reste des fruits dessus.",
+        "supplies": [
+          {
+            "id": "pate",
+            "quantity": "Toute",
+            "name": "la pâte"
+          },
+          {
+            "id": "un-tiers",
+            "quantity": "⅓",
+            "name": "des fruits, répartis dessus"
+          }
+        ]
+      },
+      {
+        "id": "enfourner",
+        "type": "task",
+        "line": 1,
+        "row": 0,
+        "column": 2,
+        "activity": "cook",
+        "label": "Enfourner",
+        "note": "50 à 55 min, 170 °C",
+        "details": "Enfournez 50 à 55 minutes à 170 °C."
+      },
+      {
+        "id": "brunit",
+        "type": "decision",
+        "line": 1,
+        "row": 0,
+        "column": 3,
+        "label": "Brunit trop vite ?",
+        "details": "Surveillez la couleur du dessus pendant la cuisson."
+      },
+      {
+        "id": "couvrir",
+        "type": "task",
+        "line": 1,
+        "row": 1,
+        "column": 3,
+        "activity": "cook",
+        "label": "Couvrir le cake",
+        "note": "et finir la cuisson",
+        "details": "Couvrez le cake si le dessus brunit trop vite, puis terminez la cuisson."
+      },
+      {
+        "id": "tiedir",
+        "type": "task",
+        "line": 1,
+        "row": 0,
+        "column": 4,
+        "activity": "rest",
+        "label": "Laisser tiédir",
+        "note": "15 min",
+        "details": "Laissez tiédir 15 minutes."
+      },
+      {
+        "id": "demouler",
+        "type": "task",
+        "line": 1,
+        "row": 0,
+        "column": 5,
+        "activity": "rest",
+        "label": "Démouler",
+        "note": "et refroidir à cœur",
+        "details": "Démoulez et attendez le refroidissement complet."
+      },
+      {
+        "id": "couper",
+        "type": "task",
+        "line": 1,
+        "row": 0,
+        "column": 6,
+        "activity": "assemble",
+        "label": "Couper",
+        "note": "et servir",
+        "details": "Coupez le cake une fois complètement froid.",
+        "supplies": [
+          {
+            "id": "parts",
+            "quantity": "8",
+            "name": "parts"
+          }
+        ]
+      },
+      {
+        "id": "fin",
+        "type": "end",
+        "line": 1,
+        "row": 0,
+        "column": 7,
+        "label": "Cake prêt"
+      }
+    ],
+    "flows": [
+      {
+        "id": "debut-ouvrir-preparation",
+        "from": "debut",
+        "to": "ouvrir-preparation"
+      },
+      {
+        "id": "ouvrir-preparation-couper-pommes",
+        "from": "ouvrir-preparation",
+        "to": "couper-pommes"
+      },
+      {
+        "id": "ouvrir-preparation-melanger-poudres",
+        "from": "ouvrir-preparation",
+        "to": "melanger-poudres"
+      },
+      {
+        "id": "ouvrir-preparation-preparer-four",
+        "from": "ouvrir-preparation",
+        "to": "preparer-four"
+      },
+      {
+        "id": "couper-pommes-dorer",
+        "from": "couper-pommes",
+        "to": "dorer"
+      },
+      {
+        "id": "dorer-carameliser",
+        "from": "dorer",
+        "to": "carameliser"
+      },
+      {
+        "id": "carameliser-fruits-prets",
+        "from": "carameliser",
+        "to": "fruits-prets"
+      },
+      {
+        "id": "fruits-prets-refroidir-fruits",
+        "from": "fruits-prets",
+        "to": "refroidir-fruits",
+        "label": "Oui"
+      },
+      {
+        "id": "fruits-prets-carameliser",
+        "from": "fruits-prets",
+        "to": "carameliser",
+        "label": "Non"
+      },
+      {
+        "id": "refroidir-fruits-fermer-preparation",
+        "from": "refroidir-fruits",
+        "to": "fermer-preparation"
+      },
+      {
+        "id": "melanger-poudres-fouetter",
+        "from": "melanger-poudres",
+        "to": "fouetter"
+      },
+      {
+        "id": "fouetter-ajouter-liquides",
+        "from": "fouetter",
+        "to": "ajouter-liquides"
+      },
+      {
+        "id": "ajouter-liquides-incorporer",
+        "from": "ajouter-liquides",
+        "to": "incorporer"
+      },
+      {
+        "id": "incorporer-fermer-preparation",
+        "from": "incorporer",
+        "to": "fermer-preparation"
+      },
+      {
+        "id": "preparer-four-fermer-preparation",
+        "from": "preparer-four",
+        "to": "fermer-preparation"
+      },
+      {
+        "id": "fermer-preparation-ajouter-fruits",
+        "from": "fermer-preparation",
+        "to": "ajouter-fruits"
+      },
+      {
+        "id": "ajouter-fruits-remplir",
+        "from": "ajouter-fruits",
+        "to": "remplir"
+      },
+      {
+        "id": "remplir-enfourner",
+        "from": "remplir",
+        "to": "enfourner"
+      },
+      {
+        "id": "enfourner-brunit",
+        "from": "enfourner",
+        "to": "brunit"
+      },
+      {
+        "id": "brunit-tiedir",
+        "from": "brunit",
+        "to": "tiedir",
+        "label": "Non"
+      },
+      {
+        "id": "brunit-couvrir",
+        "from": "brunit",
+        "to": "couvrir",
+        "label": "Oui"
+      },
+      {
+        "id": "couvrir-tiedir",
+        "from": "couvrir",
+        "to": "tiedir"
+      },
+      {
+        "id": "tiedir-demouler",
+        "from": "tiedir",
+        "to": "demouler"
+      },
+      {
+        "id": "demouler-couper",
+        "from": "demouler",
+        "to": "couper"
+      },
+      {
+        "id": "couper-fin",
+        "from": "couper",
+        "to": "fin"
+      }
+    ],
+    "tips": [
+      {
+        "id": "fruits-dores",
+        "text": "Les fruits doivent être bien dorés et sans jus, sinon le centre du cake restera humide."
+      },
+      {
+        "id": "moins-de-sucre",
+        "text": "Avec des bananes très mûres, vous pouvez descendre à 30 g de sucre dans la pâte. Le cake sera un peu plus dense."
+      },
+      {
+        "id": "conservation",
+        "text": "Il se garde 2 à 3 jours au réfrigérateur."
+      }
+    ],
+    "edits": [],
+    "id": "cake-sarrasin-amande"
   }
 ]
