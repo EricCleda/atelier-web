@@ -10,7 +10,10 @@ import path from 'node:path';
 const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'];
 const COLLECTION_PATH = /^\/([a-z][a-z0-9-]*)$/;
 /** Services du serveur local désignés par « x-service », avec leurs méthodes. */
-const SERVICES = { datasets: { collection: ['get'], item: ['get', 'put'] } };
+const SERVICES = {
+  datasets: { collection: ['get'], item: ['get', 'put'] },
+  publication: { collection: ['get', 'post'], item: [] },
+};
 const ITEM_PATH = /^\/([a-z][a-z0-9-]*)\/\{id\}$/;
 
 /** Contraintes appliquées par validate(). */

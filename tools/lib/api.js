@@ -14,10 +14,13 @@ const ROUTE = /^\/api\/([a-z][a-z0-9-]*)\/([a-z][a-z0-9-]*)(?:\/([^/]+))?$/;
 const LOCAL_HOST = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 /**
- * @param {{root: string, store: import('./json-store.js').JsonStore}} options
+ * @param {object} options
+ * @param {string} options.root
+ * @param {import('./json-store.js').JsonStore} options.store
+ * @param {ReturnType<typeof import('./publication.js').createPublication>} options.publication
  * @returns {(request: import('node:http').IncomingMessage, response: import('node:http').ServerResponse, pathname: string) => Promise<void>}
  */
-export function createApi({ root, store }) {
+export function createApi({ root, store, publication }) {
   return async (request, response, pathname) => {
     const send = (status, body, { type = 'application/json', ...headers } = {}) => {
       response.writeHead(status, {
@@ -28,7 +31,7 @@ export function createApi({ root, store }) {
       response.end(body === undefined ? undefined : JSON.stringify(body));
     };
     try {
-      const { status, body, headers } = await handle(request, pathname, root, store);
+      const { status, body, headers } = await handle(request, pathname, { root, store, publication });
       send(status, body, headers);
     } catch (error) {
       if (!(error instanceof Problem)) console.error(error);
@@ -38,7 +41,7 @@ export function createApi({ root, store }) {
   };
 }
 
-async function handle(request, pathname, root, store) {
+async function handle(request, pathname, { root, store, publication }) {
   // Un site malveillant peut faire pointer son propre nom de domaine vers cette machine.
   if (!LOCAL_HOST.test(request.headers.host ?? '')) throw new Problem(403, 'Accès réservé à cette machine');
 
@@ -59,6 +62,9 @@ async function handle(request, pathname, root, store) {
   const body = ['post', 'put', 'patch'].includes(method) ? await readBody(request, operation, contract, maxBytes) : undefined;
   const id = rawId === undefined ? undefined : decodeId(rawId);
   if (isDataset) return handleDataset({ method, body, id, root, store });
+  if (pathItem['x-service'] === 'publication') {
+    return { status: 200, body: await (method === 'get' ? publication.status(appId) : publication.publish(appId)) };
+  }
   if (rawId === undefined) {
     if (method === 'get') return { status: 200, body: await store.read(appId, collection) };
     const item = { ...body, id: randomUUID() };

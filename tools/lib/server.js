@@ -8,6 +8,7 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { createApi } from './api.js';
 import { JsonStore } from './json-store.js';
+import { createPublication } from './publication.js';
 import { scanRepository } from './scan.js';
 
 const MIME = {
@@ -26,7 +27,11 @@ const MIME = {
  * @returns {import('node:http').Server}
  */
 export function createAtelierServer({ root, dataFolder }) {
-  const handleApi = createApi({ root, store: new JsonStore(dataFolder) });
+  const handleApi = createApi({
+    root,
+    store: new JsonStore(dataFolder),
+    publication: createPublication({ root, dataFolder }),
+  });
   return createServer(async (request, response) => {
     const send = (status, type, body, headers = {}) => {
       response.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', ...headers });
