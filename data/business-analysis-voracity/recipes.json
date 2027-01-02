@@ -83,7 +83,7 @@
         "type": "start",
         "lane": "work",
         "column": 0,
-        "label": "Envie de crêpes"
+        "label": "Folle envie de crêpes"
       },
       {
         "id": "ouvrir-preparation",
@@ -323,7 +323,12 @@
         "text": "Pour garder les crêpes chaudes, empilez-les sur une assiette couverte, posée sur une casserole d’eau chaude."
       }
     ],
-    "edits": [],
+    "edits": [
+      {
+        "path": "nodes.debut.label",
+        "original": "Envie de crêpes"
+      }
+    ],
     "id": "crepes-sucrees"
   }
 ]
