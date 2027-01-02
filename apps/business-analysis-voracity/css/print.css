@@ -1,0 +1,75 @@
+/* Le PDF est l'impression de #print : texte en portrait, schéma en paysage. */
+#print {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@page diagram {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  app-header,
+  #publication,
+  #screen,
+  dialog {
+    display: none;
+  }
+
+  body {
+    background: none;
+    font-size: 10pt;
+  }
+
+  #print {
+    display: block;
+    print-color-adjust: exact;
+  }
+
+  .steps {
+    max-width: none;
+  }
+
+  .step {
+    margin-bottom: var(--space-3);
+  }
+
+  .recipe section {
+    margin-top: var(--space-4);
+  }
+
+  .sheet--diagram {
+    page: diagram;
+    break-before: page;
+  }
+
+  .sheet--diagram h2 {
+    margin-bottom: var(--space-2);
+  }
+
+  .sheet--diagram .diagram {
+    width: 100%;
+    height: auto;
+    max-height: 168mm;
+  }
+
+  .sheet--annexes {
+    break-before: page;
+  }
+
+  .step,
+  .annex dt,
+  .annex dd {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

@@ -14,6 +14,10 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - API REST JSON du serveur local, décrite par l'`openapi.json` de chaque application, et données enregistrées dans `data/`.
 - Composant partagé « Client OpenAPI » 1.1.0 ; « Client HTTP » 1.1.0 sait aussi envoyer des données.
 - « Administration » 1.1.0 : modifier la description de chaque application, sauvegarder et restaurer ses données, et consulter l'aide.
+- « Business Analysis Voracity » 1.0.0 : recueil de recettes en schémas BPMN et en texte, avec annexes communes, textes modifiables, exports PDF, BPMN 2.0 et Camunda, et envoi des données sur GitHub. Première recette : crêpes sucrées.
+- Serveur local : service `publication`, qui envoie sur GitHub les données d'une application.
+- `npm run textes` : textes des recettes changés depuis une version Git.
+- Composant partagé « Téléchargement » 1.0.0 ; « Création d'éléments » 1.1.0 crée aussi du SVG ; « Variables de style » 1.1.0 a des couleurs pour les schémas.
 - `npm run check` vérifie les contrats OpenAPI.
 - Documentation : configurer et utiliser OpenAPI.
 

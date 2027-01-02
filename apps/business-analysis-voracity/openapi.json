@@ -1,0 +1,716 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Business Analysis Voracity",
+    "description": "Enregistre les recettes et leurs annexes communes, et les envoie sur GitHub.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "../../api/business-analysis-voracity",
+      "description": "Serveur local de l’atelier (npm start)"
+    }
+  ],
+  "paths": {
+    "/recipes": {
+      "get": {
+        "operationId": "listRecipes",
+        "summary": "Liste les recettes",
+        "responses": {
+          "200": {
+            "description": "Recettes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Recipe"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/recipes/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getRecipe",
+        "summary": "Lit une recette",
+        "responses": {
+          "200": {
+            "description": "Trouvée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveRecipe",
+        "summary": "Enregistre une recette entière",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeContent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enregistrée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/annexes": {
+      "get": {
+        "operationId": "listAnnexes",
+        "summary": "Liste les annexes",
+        "responses": {
+          "200": {
+            "description": "Annexes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Annex"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/annexes/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getAnnex",
+        "summary": "Lit une annexe",
+        "responses": {
+          "200": {
+            "description": "Trouvée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Annex"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveAnnex",
+        "summary": "Enregistre une annexe entière",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnexContent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enregistrée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Annex"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/publication": {
+      "x-service": "publication",
+      "get": {
+        "operationId": "getPublication",
+        "summary": "Dit si des données ne sont pas encore sur GitHub",
+        "responses": {
+          "200": {
+            "description": "État",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Publication"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "post": {
+        "operationId": "publish",
+        "summary": "Crée un commit des données et l’envoie sur GitHub",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Envoyé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Publication"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Recipe": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "summary",
+          "servings",
+          "difficulty",
+          "times",
+          "equipment",
+          "ingredients",
+          "nodes",
+          "flows",
+          "tips",
+          "edits",
+          "id"
+        ],
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/RecipeContent/properties/title"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/RecipeContent/properties/summary"
+          },
+          "servings": {
+            "$ref": "#/components/schemas/RecipeContent/properties/servings"
+          },
+          "difficulty": {
+            "$ref": "#/components/schemas/RecipeContent/properties/difficulty"
+          },
+          "times": {
+            "$ref": "#/components/schemas/RecipeContent/properties/times"
+          },
+          "equipment": {
+            "$ref": "#/components/schemas/RecipeContent/properties/equipment"
+          },
+          "ingredients": {
+            "$ref": "#/components/schemas/RecipeContent/properties/ingredients"
+          },
+          "nodes": {
+            "$ref": "#/components/schemas/RecipeContent/properties/nodes"
+          },
+          "flows": {
+            "$ref": "#/components/schemas/RecipeContent/properties/flows"
+          },
+          "tips": {
+            "$ref": "#/components/schemas/RecipeContent/properties/tips"
+          },
+          "edits": {
+            "$ref": "#/components/schemas/RecipeContent/properties/edits"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        }
+      },
+      "RecipeContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "summary",
+          "servings",
+          "difficulty",
+          "times",
+          "equipment",
+          "ingredients",
+          "nodes",
+          "flows",
+          "tips",
+          "edits"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 60
+          },
+          "summary": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 600
+          },
+          "servings": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 80
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "facile",
+              "moyenne",
+              "difficile"
+            ]
+          },
+          "times": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "preparation",
+              "cooking",
+              "rest"
+            ],
+            "properties": {
+              "preparation": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "cooking": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "rest": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            }
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "text"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "text": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "maxLength": 120
+                }
+              }
+            }
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "quantity",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "quantity": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "maxLength": 40
+                },
+                "name": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "maxLength": 40
+                }
+              }
+            }
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            }
+          },
+          "flows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "from",
+                "to"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "from": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "maxLength": 20
+                }
+              }
+            }
+          },
+          "tips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "text"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "text": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "maxLength": 600
+                }
+              }
+            }
+          },
+          "edits": {
+            "$ref": "#/components/schemas/Edits"
+          }
+        }
+      },
+      "Annex": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "order",
+          "title",
+          "intro",
+          "entries",
+          "edits",
+          "id"
+        ],
+        "properties": {
+          "order": {
+            "$ref": "#/components/schemas/AnnexContent/properties/order"
+          },
+          "title": {
+            "$ref": "#/components/schemas/AnnexContent/properties/title"
+          },
+          "intro": {
+            "$ref": "#/components/schemas/AnnexContent/properties/intro"
+          },
+          "entries": {
+            "$ref": "#/components/schemas/AnnexContent/properties/entries"
+          },
+          "edits": {
+            "$ref": "#/components/schemas/AnnexContent/properties/edits"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        }
+      },
+      "AnnexContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "order",
+          "title",
+          "intro",
+          "entries",
+          "edits"
+        ],
+        "properties": {
+          "order": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 60
+          },
+          "intro": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 600
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "term",
+                "text"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "symbol": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "task",
+                    "supply",
+                    "timer",
+                    "decision",
+                    "merge",
+                    "parallel",
+                    "end"
+                  ]
+                },
+                "term": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "maxLength": 60
+                },
+                "text": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "maxLength": 600
+                }
+              }
+            }
+          },
+          "edits": {
+            "$ref": "#/components/schemas/Edits"
+          }
+        }
+      },
+      "Node": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "lane",
+          "column"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "start",
+              "task",
+              "timer",
+              "decision",
+              "merge",
+              "parallel",
+              "end"
+            ]
+          },
+          "lane": {
+            "type": "string",
+            "enum": [
+              "work",
+              "heat",
+              "table"
+            ]
+          },
+          "column": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "label": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 60
+          },
+          "details": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 800
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          }
+        }
+      },
+      "Edits": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "original"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "original": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            }
+          }
+        },
+        "description": "Texte d’origine de chaque texte modifié dans l’application"
+      },
+      "Publication": {
+        "type": "object",
+        "required": [
+          "branch",
+          "pending"
+        ],
+        "properties": {
+          "branch": {
+            "type": "string"
+          },
+          "pending": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "title",
+          "status"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "Erreur (RFC 9457)",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    }
+  }
+}

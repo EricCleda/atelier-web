@@ -19,6 +19,13 @@
   --color-services: #96600a;
   --color-styles: #b03a6c;
 
+  /* Schémas de processus : une couleur par nature d'élément. */
+  --color-step: var(--color-models);
+  --color-wait: var(--color-services);
+  --color-choice: var(--color-controllers);
+  --color-bound: var(--color-views);
+  --color-supply: var(--color-styles);
+
   --font: Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', sans-serif;
   --text-sm: 0.875rem;
   --text-md: 1.0625rem;
@@ -35,7 +42,8 @@
   --radius: 4px;
 }
 
-@media (prefers-color-scheme: dark) {
+/* « screen » : sur papier ou en PDF, le fond est blanc quel que soit le thème. */
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --color-page: #12232d;
     --color-surface: #1a303c;

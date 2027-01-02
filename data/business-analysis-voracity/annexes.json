@@ -1,0 +1,194 @@
+[
+  {
+    "order": 1,
+    "title": "Comment lire une recette",
+    "intro": "Toutes les recettes sont présentées de la même manière.",
+    "entries": [
+      {
+        "id": "schema",
+        "term": "Le schéma",
+        "text": "Il se lit de gauche à droite, en suivant les flèches depuis le cercle fin jusqu’au cercle épais."
+      },
+      {
+        "id": "couloirs",
+        "term": "Les couloirs",
+        "text": "Chaque bande horizontale est un endroit de la cuisine. Une étape se fait à l’endroit de son couloir."
+      },
+      {
+        "id": "numeros",
+        "term": "Les numéros",
+        "text": "Une étape porte le même numéro dans le schéma et dans le texte."
+      },
+      {
+        "id": "texte",
+        "term": "Le texte",
+        "text": "Il suit toujours le même ordre : l’essentiel, les ingrédients, le matériel, les étapes, puis les conseils."
+      }
+    ],
+    "edits": [],
+    "id": "mode-emploi"
+  },
+  {
+    "order": 2,
+    "title": "Légende des symboles",
+    "intro": "Les symboles sont ceux de la norme BPMN 2.0, réduits à ceux qui servent en cuisine.",
+    "entries": [
+      {
+        "id": "debut",
+        "symbol": "start",
+        "term": "Début",
+        "text": "Ce qui déclenche la recette."
+      },
+      {
+        "id": "etape",
+        "symbol": "task",
+        "term": "Étape",
+        "text": "Une action à faire. La petite main indique qu’elle est manuelle."
+      },
+      {
+        "id": "ingredients",
+        "symbol": "supply",
+        "term": "Ingrédients",
+        "text": "Ce qu’il faut avoir sous la main pour l’étape reliée en pointillé."
+      },
+      {
+        "id": "attente",
+        "symbol": "timer",
+        "term": "Attente",
+        "text": "On laisse passer le temps indiqué avant de continuer."
+      },
+      {
+        "id": "question",
+        "symbol": "decision",
+        "term": "Question",
+        "text": "On suit une seule flèche, celle de la bonne réponse."
+      },
+      {
+        "id": "jonction",
+        "symbol": "merge",
+        "term": "Jonction",
+        "text": "Des chemins différents se rejoignent, par exemple pour recommencer une étape. On continue dès qu’on arrive."
+      },
+      {
+        "id": "parallele",
+        "symbol": "parallel",
+        "term": "En parallèle",
+        "text": "À l’ouverture, on mène tous les chemins de front. À la fermeture, on attend que tous soient terminés."
+      },
+      {
+        "id": "fin",
+        "symbol": "end",
+        "term": "Fin",
+        "text": "Le résultat attendu."
+      }
+    ],
+    "edits": [],
+    "id": "legende"
+  },
+  {
+    "order": 3,
+    "title": "Couloirs de la cuisine",
+    "intro": "Ces trois couloirs sont communs à toutes les recettes. Un couloir inutile n’est pas dessiné.",
+    "entries": [
+      {
+        "id": "work",
+        "term": "Plan de travail",
+        "text": "Peser, couper, mélanger, laisser reposer."
+      },
+      {
+        "id": "heat",
+        "term": "Feu et four",
+        "text": "Tout ce qui se fait sur une plaque ou au four."
+      },
+      {
+        "id": "table",
+        "term": "Table",
+        "text": "Dresser, garnir et servir."
+      }
+    ],
+    "edits": [],
+    "id": "postes"
+  },
+  {
+    "order": 4,
+    "title": "Mesures courantes",
+    "intro": "Équivalences approximatives, pour cuisiner sans balance.",
+    "entries": [
+      {
+        "id": "cafe",
+        "term": "1 cuillère à café",
+        "text": "Environ 5 ml."
+      },
+      {
+        "id": "soupe",
+        "term": "1 cuillère à soupe",
+        "text": "Environ 15 ml, soit 3 cuillères à café."
+      },
+      {
+        "id": "pincee",
+        "term": "1 pincée",
+        "text": "Ce qui tient entre le pouce et l’index."
+      },
+      {
+        "id": "centilitre",
+        "term": "10 cl",
+        "text": "100 ml, soit 100 g d’eau."
+      }
+    ],
+    "edits": [],
+    "id": "mesures"
+  },
+  {
+    "order": 5,
+    "title": "Températures du four",
+    "intro": "Repères pour une chaleur traditionnelle. En chaleur tournante, baissez d’environ 20 °C.",
+    "entries": [
+      {
+        "id": "doux",
+        "term": "Four doux",
+        "text": "120 à 150 °C, thermostat 4 à 5."
+      },
+      {
+        "id": "moyen",
+        "term": "Four moyen",
+        "text": "160 à 190 °C, thermostat 5 à 6."
+      },
+      {
+        "id": "chaud",
+        "term": "Four chaud",
+        "text": "200 à 230 °C, thermostat 7 à 8."
+      }
+    ],
+    "edits": [],
+    "id": "temperatures"
+  },
+  {
+    "order": 6,
+    "title": "Gestes de base",
+    "intro": "Les mots de cuisine employés dans les recettes.",
+    "entries": [
+      {
+        "id": "fouetter",
+        "term": "Fouetter",
+        "text": "Mélanger vivement au fouet pour lisser ou aérer."
+      },
+      {
+        "id": "graisser",
+        "term": "Graisser",
+        "text": "Étaler une fine couche de matière grasse pour éviter que l’aliment n’accroche."
+      },
+      {
+        "id": "incorporer",
+        "term": "Incorporer",
+        "text": "Ajouter un ingrédient peu à peu en mélangeant."
+      },
+      {
+        "id": "puits",
+        "term": "Creuser un puits",
+        "text": "Former un creux au centre de la farine pour y verser les liquides."
+      }
+    ],
+    "edits": [],
+    "id": "gestes"
+  }
+]

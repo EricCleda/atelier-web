@@ -1,0 +1,329 @@
+[
+  {
+    "title": "Crêpes sucrées",
+    "summary": "Des crêpes fines et souples, à garnir selon l’envie. Une bonne première recette pour lire un schéma BPMN : on y trouve deux actions menées en parallèle, une attente et une boucle.",
+    "servings": "4 personnes, environ 12 crêpes",
+    "difficulty": "facile",
+    "times": {
+      "preparation": 15,
+      "cooking": 30,
+      "rest": 30
+    },
+    "equipment": [
+      {
+        "id": "saladier",
+        "text": "Un grand saladier"
+      },
+      {
+        "id": "fouet",
+        "text": "Un fouet"
+      },
+      {
+        "id": "casserole",
+        "text": "Une petite casserole"
+      },
+      {
+        "id": "poele",
+        "text": "Une poêle antiadhésive de 24 cm environ"
+      },
+      {
+        "id": "louche",
+        "text": "Une petite louche"
+      },
+      {
+        "id": "spatule",
+        "text": "Une spatule"
+      }
+    ],
+    "ingredients": [
+      {
+        "id": "farine",
+        "quantity": "250 g",
+        "name": "farine de blé"
+      },
+      {
+        "id": "sucre",
+        "quantity": "30 g",
+        "name": "sucre"
+      },
+      {
+        "id": "sel",
+        "quantity": "1 pincée",
+        "name": "sel"
+      },
+      {
+        "id": "oeufs",
+        "quantity": "4",
+        "name": "œufs"
+      },
+      {
+        "id": "lait",
+        "quantity": "50 cl",
+        "name": "lait entier"
+      },
+      {
+        "id": "beurre",
+        "quantity": "50 g",
+        "name": "beurre"
+      },
+      {
+        "id": "huile",
+        "quantity": "1 c. à soupe",
+        "name": "huile"
+      },
+      {
+        "id": "garniture",
+        "quantity": "selon l’envie",
+        "name": "garniture"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "debut",
+        "type": "start",
+        "lane": "work",
+        "column": 0,
+        "label": "Envie de crêpes"
+      },
+      {
+        "id": "ouvrir-preparation",
+        "type": "parallel",
+        "lane": "work",
+        "column": 1
+      },
+      {
+        "id": "melanger",
+        "type": "task",
+        "lane": "work",
+        "column": 2,
+        "label": "Mélanger les ingrédients secs",
+        "details": "Versez la farine, le sucre et le sel dans le saladier. Mélangez, puis creusez un puits au centre.",
+        "ingredients": [
+          "farine",
+          "sucre",
+          "sel"
+        ]
+      },
+      {
+        "id": "fondre",
+        "type": "task",
+        "lane": "heat",
+        "column": 2,
+        "label": "Faire fondre le beurre",
+        "details": "Faites fondre le beurre à feu doux dans la casserole, sans le laisser colorer. Retirez-le du feu et laissez-le tiédir.",
+        "ingredients": [
+          "beurre"
+        ]
+      },
+      {
+        "id": "oeufs",
+        "type": "task",
+        "lane": "work",
+        "column": 3,
+        "label": "Incorporer les œufs",
+        "details": "Cassez les œufs dans le puits. Fouettez en partant du centre et en ramenant la farine peu à peu, jusqu’à obtenir une pâte épaisse et lisse.",
+        "ingredients": [
+          "oeufs"
+        ]
+      },
+      {
+        "id": "lait",
+        "type": "task",
+        "lane": "work",
+        "column": 4,
+        "label": "Verser le lait en fouettant",
+        "details": "Ajoutez le lait en plusieurs fois, sans cesser de fouetter. La pâte doit être fluide et sans grumeaux.",
+        "ingredients": [
+          "lait"
+        ]
+      },
+      {
+        "id": "fermer-preparation",
+        "type": "parallel",
+        "lane": "work",
+        "column": 5
+      },
+      {
+        "id": "beurre",
+        "type": "task",
+        "lane": "work",
+        "column": 6,
+        "label": "Ajouter le beurre fondu",
+        "details": "Versez le beurre tiède dans la pâte et mélangez une dernière fois."
+      },
+      {
+        "id": "reposer",
+        "type": "timer",
+        "lane": "work",
+        "column": 7,
+        "label": "Laisser reposer la pâte",
+        "minutes": 30,
+        "details": "Couvrez le saladier et laissez-le à température ambiante. Le repos rend les crêpes plus souples."
+      },
+      {
+        "id": "chauffer",
+        "type": "task",
+        "lane": "heat",
+        "column": 8,
+        "label": "Chauffer et huiler la poêle",
+        "details": "Faites chauffer la poêle à feu moyen à vif, puis graissez-la légèrement avec un papier absorbant imbibé d’huile.",
+        "ingredients": [
+          "huile"
+        ]
+      },
+      {
+        "id": "nouvelle-crepe",
+        "type": "merge",
+        "lane": "heat",
+        "column": 9
+      },
+      {
+        "id": "premiere-face",
+        "type": "task",
+        "lane": "heat",
+        "column": 10,
+        "label": "Cuire la première face",
+        "details": "Versez une petite louche de pâte et inclinez la poêle pour la répartir. Laissez cuire 1 à 2 minutes, jusqu’à ce que les bords se décollent."
+      },
+      {
+        "id": "seconde-face",
+        "type": "task",
+        "lane": "heat",
+        "column": 11,
+        "label": "Retourner et finir la cuisson",
+        "details": "Retournez la crêpe avec la spatule, laissez-la cuire 1 minute, puis déposez-la sur une assiette."
+      },
+      {
+        "id": "reste-pate",
+        "type": "decision",
+        "lane": "heat",
+        "column": 12,
+        "label": "Reste-t-il de la pâte ?",
+        "details": "Graissez de nouveau la poêle si la pâte commence à accrocher."
+      },
+      {
+        "id": "servir",
+        "type": "task",
+        "lane": "table",
+        "column": 13,
+        "label": "Garnir et servir",
+        "details": "Servez les crêpes chaudes avec du sucre, de la confiture ou du chocolat.",
+        "ingredients": [
+          "garniture"
+        ]
+      },
+      {
+        "id": "fin",
+        "type": "end",
+        "lane": "table",
+        "column": 14,
+        "label": "Crêpes servies"
+      }
+    ],
+    "flows": [
+      {
+        "id": "debut-ouvrir-preparation",
+        "from": "debut",
+        "to": "ouvrir-preparation"
+      },
+      {
+        "id": "ouvrir-preparation-melanger",
+        "from": "ouvrir-preparation",
+        "to": "melanger"
+      },
+      {
+        "id": "ouvrir-preparation-fondre",
+        "from": "ouvrir-preparation",
+        "to": "fondre"
+      },
+      {
+        "id": "melanger-oeufs",
+        "from": "melanger",
+        "to": "oeufs"
+      },
+      {
+        "id": "oeufs-lait",
+        "from": "oeufs",
+        "to": "lait"
+      },
+      {
+        "id": "lait-fermer-preparation",
+        "from": "lait",
+        "to": "fermer-preparation"
+      },
+      {
+        "id": "fondre-fermer-preparation",
+        "from": "fondre",
+        "to": "fermer-preparation"
+      },
+      {
+        "id": "fermer-preparation-beurre",
+        "from": "fermer-preparation",
+        "to": "beurre"
+      },
+      {
+        "id": "beurre-reposer",
+        "from": "beurre",
+        "to": "reposer"
+      },
+      {
+        "id": "reposer-chauffer",
+        "from": "reposer",
+        "to": "chauffer"
+      },
+      {
+        "id": "chauffer-nouvelle-crepe",
+        "from": "chauffer",
+        "to": "nouvelle-crepe"
+      },
+      {
+        "id": "nouvelle-crepe-premiere-face",
+        "from": "nouvelle-crepe",
+        "to": "premiere-face"
+      },
+      {
+        "id": "premiere-face-seconde-face",
+        "from": "premiere-face",
+        "to": "seconde-face"
+      },
+      {
+        "id": "seconde-face-reste-pate",
+        "from": "seconde-face",
+        "to": "reste-pate"
+      },
+      {
+        "id": "reste-pate-nouvelle-crepe",
+        "from": "reste-pate",
+        "to": "nouvelle-crepe",
+        "label": "Oui"
+      },
+      {
+        "id": "reste-pate-servir",
+        "from": "reste-pate",
+        "to": "servir",
+        "label": "Non"
+      },
+      {
+        "id": "servir-fin",
+        "from": "servir",
+        "to": "fin"
+      }
+    ],
+    "tips": [
+      {
+        "id": "grumeaux",
+        "text": "S’il reste des grumeaux, passez la pâte au tamis."
+      },
+      {
+        "id": "epaisseur",
+        "text": "Si la pâte est trop épaisse après le repos, ajoutez un peu de lait."
+      },
+      {
+        "id": "garder-chaud",
+        "text": "Pour garder les crêpes chaudes, empilez-les sur une assiette couverte, posée sur une casserole d’eau chaude."
+      }
+    ],
+    "edits": [],
+    "id": "crepes-sucrees"
+  }
+]

@@ -38,12 +38,14 @@ Le serveur local fournit aussi les API REST des applications et enregistre leurs
 | `npm run check` | cherche les fichiers manquants, les boucles, les dépendances interdites et les contrats OpenAPI invalides |
 | `npm run new -- app minuteur "Minuteur"` | crée une application |
 | `npm run new -- views carte "Carte"` | crée un composant (`models`, `views`, `controllers`, `services` ou `styles`) |
+| `npm run textes` | montre les textes des recettes changés depuis le dernier commit |
 | `npm run registry` | écrit `registry.json`, utile seulement avec un autre serveur que `npm start` (qui n'enregistre alors aucune donnée) |
 
 ## Documentation
 
 - [Architecture](docs/architecture.md)
 - [API REST JSON et OpenAPI](docs/api-openapi.md)
+- [Recettes : conventions et mode d'emploi](docs/recettes-bpmn.md)
 - [Travailler à deux](docs/collaboration.md)
 - [Décisions](docs/decisions/)
 - [Historique](CHANGELOG.md)

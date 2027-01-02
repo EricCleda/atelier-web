@@ -12,7 +12,7 @@ shared/<famille>/<composant>/
   component.json            nom, description, version
   <composant>.js et/ou .css
 templates/app/              point de départ des nouvelles applications
-data/<app>/                 données enregistrées, en JSON (non versionnées)
+data/<app>/                 données enregistrées, en JSON (non versionnées, sauf les recettes)
 tools/                      serveur local et API, inventaire, création
 tests/
 ```
